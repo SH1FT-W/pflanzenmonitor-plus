@@ -24,7 +24,7 @@ SUGGESTION = "sensor.schlafzimmer_bogenhanf_ki_vorschlag"
 async def open_flow(hass: HomeAssistant, issue_id: str = ISSUE) -> dict:  # type: ignore[type-arg]
     manager = repairs_flow_manager(hass)
     assert manager is not None
-    return await manager.async_init(DOMAIN, data={"issue_id": issue_id})  # type: ignore[return-value]
+    return await manager.async_init(DOMAIN, context={"issue_id": issue_id}, data={"issue_id": issue_id})  # type: ignore[return-value]
 
 
 async def choose(hass: HomeAssistant, flow_id: str, step: str) -> dict:  # type: ignore[type-arg]

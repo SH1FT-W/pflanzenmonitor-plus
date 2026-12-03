@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Checked with Home Assistant 2026.12: Plus runs unchanged. The tests now open repair dialogs the way Home Assistant
+  expects since 2026.12 (the old way stops working in 2027.12).
+
 ## 26.11.5 – 20.11.2026
 
 - A weather integration that never answers the hourly forecast no longer stalls Plus: after 30 seconds the run

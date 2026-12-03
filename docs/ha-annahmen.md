@@ -6,7 +6,7 @@
 
 Worauf sich dieses Repo bei Home Assistant verlässt. Bei jeder Änderung am Code mitpflegen.
 
-**Getestet mit:** HA 2026.9.3 (CI), 2026.11.2 (lokal, 20.11.2026) · **Mindestversion:** siehe `hacs.json` / `manifest.json` (2026.9.0)
+**Getestet mit:** HA 2026.9.3 (CI), 2026.12.0 (lokal, 03.12.2026) · **Mindestversion:** siehe `hacs.json` / `manifest.json` (2026.9.0)
 
 ## Annahmen
 

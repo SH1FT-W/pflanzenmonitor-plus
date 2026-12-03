@@ -172,7 +172,7 @@ async def test_stored_records_of_removed_plants_dropped(hass: HomeAssistant, ent
 async def open_flow(hass: HomeAssistant, issue_id: str = ISSUE) -> Any:
     manager = repairs_flow_manager(hass)
     assert manager is not None
-    return await manager.async_init(DOMAIN, data={"issue_id": issue_id})
+    return await manager.async_init(DOMAIN, context={"issue_id": issue_id}, data={"issue_id": issue_id})
 
 
 async def choose(hass: HomeAssistant, flow_id: str, step: str) -> Any:
