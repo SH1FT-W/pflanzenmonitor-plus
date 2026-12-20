@@ -30,7 +30,7 @@ from .const import (
 )
 from .coordinator import PlusConfigEntry, PlusCoordinator
 from .plant_monitor import sync_issues
-from .plants import calendar_id, sensor_key, unique_ids
+from .plants import calendar_id, sensor_key, sync_shared_moisture, unique_ids
 from .tasks import WateringTasks
 
 PLATFORMS: list[Platform] = [
@@ -59,6 +59,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PlusConfigEntry) -> bool
     if not entry.options.get(CONF_CARE):
         _remove_care(hass, entry, coordinator)
     sync_issues(hass, dict(entry.data))
+    sync_shared_moisture(hass, coordinator.plants)
     ai = entry.options.get(CONF_AI_TASK)
     if ai:
         advisor = coordinator.advisor = Advisor(hass, coordinator, ai)

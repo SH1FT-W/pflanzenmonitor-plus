@@ -63,6 +63,15 @@ DEVICE_CLASSES: dict[str, list[str] | None] = {
 }
 
 
+def _own_sources(hass: HomeAssistant, user_input: dict[str, Any]) -> dict[str, str]:
+    """Errors for weather and rain sensor that are entities of Plus itself (no source, it would feed on itself)."""
+    return {
+        key: "own_entity"
+        for key in (CONF_WEATHER, CONF_RAIN_SENSOR)
+        if (chosen := user_input.get(key)) and own_entity(hass, chosen)
+    }
+
+
 def _schema(current: dict[str, Any]) -> vol.Schema:
     return vol.Schema(
         {
@@ -93,7 +102,10 @@ class PlusConfigFlow(ConfigFlow, domain=DOMAIN):
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
-            return self.async_create_entry(title="Pflanzenmonitor Plus", data={}, options=user_input)
+            if not (errors := _own_sources(self.hass, user_input)):
+                return self.async_create_entry(title="Pflanzenmonitor Plus", data={}, options=user_input)
+            # After an error the form shows what was entered
+            return self.async_show_form(step_id="user", data_schema=_schema(user_input), errors=errors)
         weathers = sorted(self.hass.states.async_entity_ids("weather"))
         tasks = sorted(self.hass.states.async_entity_ids("ai_task"))
         suggestion = {CONF_AI_TASK: tasks[0] if tasks else None, CONF_WEATHER: weathers[0] if weathers else None}
@@ -114,9 +126,11 @@ class PlusOptionsFlow(OptionsFlow):
     """Dieselben Felder wie beim Einrichten (Plus lädt danach neu)."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        if user_input is not None:
+        errors = _own_sources(self.hass, user_input) if user_input is not None else {}
+        if user_input is not None and not errors:
             return self.async_create_entry(data=user_input)
-        return self.async_show_form(step_id="init", data_schema=_schema(dict(self.config_entry.options)))
+        shown = user_input if user_input is not None else dict(self.config_entry.options)
+        return self.async_show_form(step_id="init", data_schema=_schema(shown), errors=errors)
 
 
 def _outdoor(hass: HomeAssistant, area_id: str | None) -> bool:

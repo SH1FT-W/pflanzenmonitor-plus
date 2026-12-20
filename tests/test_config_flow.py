@@ -7,7 +7,12 @@ from typing import Any
 from homeassistant.config_entries import SOURCE_RECONFIGURE, SOURCE_USER
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from homeassistant.helpers import area_registry as ar, device_registry as dr
+from homeassistant.helpers import (
+    area_registry as ar,
+    device_registry as dr,
+    entity_registry as er,
+    issue_registry as ir,
+)
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 from pytest_homeassistant_custom_component.components.diagnostics import get_diagnostics_for_config_entry
@@ -275,3 +280,57 @@ async def test_own_readings_are_no_source(hass: HomeAssistant, entry: MockConfig
         result["flow_id"], {"moisture_sensor": "sensor.bogenhanf_bodenfeuchtigkeit"}
     )
     assert result["step_id"] == "problems"
+
+
+@pytest.mark.usefixtures("forecast")
+async def test_own_entities_are_no_weather_or_rain(hass: HomeAssistant) -> None:
+    """An entity of Plus itself cannot be the weather or the rain sensor, at setup and in the options."""
+    registry = er.async_get(hass)
+    own_rain = registry.async_get_or_create("sensor", DOMAIN, "fake-rain").entity_id
+    own_weather = registry.async_get_or_create("weather", DOMAIN, "fake-weather").entity_id
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_WEATHER: own_weather, CONF_RAIN_SENSOR: own_rain}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {CONF_WEATHER: "own_entity", CONF_RAIN_SENSOR: "own_entity"}
+    # What was entered stays in the form
+    assert suggestions(result)[CONF_RAIN_SENSOR] == own_rain
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {CONF_WEATHER: "weather.haus"})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    entry = hass.config_entries.async_entries(DOMAIN)[0]
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_RAIN_SENSOR: own_rain})
+    assert result["type"] is FlowResultType.FORM
+    assert result["errors"] == {CONF_RAIN_SENSOR: "own_entity"}
+    assert suggestions(result)[CONF_RAIN_SENSOR] == own_rain
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {CONF_RAIN_SENSOR: RAIN})
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options[CONF_RAIN_SENSOR] == RAIN
+
+
+@pytest.mark.usefixtures("house", "stats", "forecast")
+async def test_shared_moisture_sensor_notice(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    """Two plants on one soil moisture sensor: a notice under Repairs (not blocked), gone once they differ."""
+    await setup(hass, entry)
+    issues = ir.async_get(hass)
+    assert issues.async_get_issue(DOMAIN, "shared_moisture") is None
+    subentry = entry.subentries[entry.runtime_data.plants[OUTSIDE].subentry_id]
+    original = dict(subentry.data)
+    hass.config_entries.async_update_subentry(
+        entry, subentry, data={**original, "moisture_sensor": "sensor.bogenhanf_bodenfeuchtigkeit"}
+    )
+    await hass.async_block_till_done(wait_background_tasks=True)
+    issue = issues.async_get_issue(DOMAIN, "shared_moisture")
+    assert issue is not None
+    assert issue.translation_placeholders == {"plants": "- sensor.bogenhanf_bodenfeuchtigkeit: Bogenhanf, Olivenbaum"}
+    # Both plants still use it
+    plants = entry.runtime_data.plants
+    assert plants[INSIDE].moisture == plants[OUTSIDE].moisture == "sensor.bogenhanf_bodenfeuchtigkeit"
+
+    hass.config_entries.async_update_subentry(entry, entry.subentries[subentry.subentry_id], data=original)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert issues.async_get_issue(DOMAIN, "shared_moisture") is None

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Options and setup: an entity of Pflanzenmonitor Plus itself can no longer be chosen as the weather or the rain
+  sensor (same check as for a plant's sensors); the form says so at the field and keeps what was entered.
+- Plants that share one soil moisture sensor get a notice under Repairs listing them. Nothing is blocked (two plants
+  in one pot share a sensor on purpose); the notice goes away once each sensor belongs to one plant. The sensor step
+  of the plant dialog mentions it.
+
 ## 26.12.1 – 20.12.2026
 
 - Plant dialog: a name of only spaces is no longer accepted (it made a plant without a name); the form asks for

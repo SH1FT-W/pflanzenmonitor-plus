@@ -45,7 +45,7 @@ Du brauchst Home Assistant 2026.9 oder neuer mit Recorder (Standard).
 3. **Optionen wählen** (alle optional, später unter **Konfigurieren**): die KI für Grenzwert-Vorschläge, eine Wetter-Entität, eine To-do-Liste fürs Gießen, den Pflegekalender, einen Regensensor. Der Regensensor muss die Intensität in mm/h messen; Mengen-Sensoren („Regen heute“) bleiben bis Mitternacht über 0.
 4. **Pflanze hinzufügen.** **Pflanzenmonitor Plus > Pflanze hinzufügen** fragt in vier Schritten: Name, Art (hilft der KI), Raum und Bild; die Sensoren und ob sie draußen steht; welche Messwerte als Problem zählen und die Wartezeit nach dem Gießen; mit Pflegekalender den Pflegeplan. **Drei-Punkte-Menü > Neu konfigurieren** ändert dasselbe später.
 
-Plus legt nur Entitäten zu vorhandenen Sensoren an. Ein abgewählter Sensor nimmt seine Entitäten mit, seine Grenzwerte bleiben gespeichert. Benennst du einen Sensor um, zieht Plus das nach.
+Plus legt nur Entitäten zu vorhandenen Sensoren an. Ein abgewählter Sensor nimmt seine Entitäten mit, seine Grenzwerte bleiben gespeichert. Benennst du einen Sensor um, zieht Plus das nach. Zwei Pflanzen können sich einen Bodenfeuchtesensor teilen (zum Beispiel in einem Topf); Plus listet sie dann unter **Einstellungen > Reparaturen**, falls einer versehentlich gewählt wurde.
 
 <details>
 <summary>Von Hand installieren</summary>

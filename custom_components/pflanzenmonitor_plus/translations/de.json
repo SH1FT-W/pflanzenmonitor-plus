@@ -22,6 +22,9 @@
           "care_calendar": "Kalender „Pflanzenpflege“ mit Dünge- und Umtopfterminen aller Pflanzen, Knöpfe „Gedüngt“ und „Umgetopft“ je Pflanze und mit KI einmal je Jahreszeit ein Vorschlag für den Pflegeplan. Ausschalten entfernt Kalender und Knöpfe; die gespeicherten Termine bleiben fürs Wiedereinschalten erhalten."
         }
       }
+    },
+    "error": {
+      "own_entity": "Das ist eine Entität von Pflanzenmonitor Plus selbst. Wähle die echte (zum Beispiel deine Wetter-Integration oder deinen Regenmesser)."
     }
   },
   "config_subentries": {
@@ -69,7 +72,7 @@
         },
         "sensors": {
           "title": "Sensoren",
-          "description": "Die echten Sensoren dieser Pflanze. Plus spiegelt sie auf der Geräteseite der Pflanze und prüft sie gegen die Grenzwerte. Fürs Lernen und die Gieß-Vorhersage reicht die Bodenfeuchte; alles andere ist optional.",
+          "description": "Die echten Sensoren dieser Pflanze. Plus spiegelt sie auf der Geräteseite der Pflanze und prüft sie gegen die Grenzwerte. Fürs Lernen und die Gieß-Vorhersage reicht die Bodenfeuchte; alles andere ist optional. Zwei Pflanzen können sich einen Bodenfeuchtesensor teilen (zum Beispiel in einem Topf); Plus weist dann unter Reparaturen darauf hin, falls er versehentlich gewählt wurde.",
           "data": {
             "moisture_sensor": "Bodenfeuchte",
             "temperature_sensor": "Lufttemperatur",
@@ -133,6 +136,9 @@
           "care_calendar": "Kalender „Pflanzenpflege“ mit Dünge- und Umtopfterminen aller Pflanzen, Knöpfe „Gedüngt“ und „Umgetopft“ je Pflanze und mit KI einmal je Jahreszeit ein Vorschlag für den Pflegeplan. Ausschalten entfernt Kalender und Knöpfe; die gespeicherten Termine bleiben fürs Wiedereinschalten erhalten."
         }
       }
+    },
+    "error": {
+      "own_entity": "Das ist eine Entität von Pflanzenmonitor Plus selbst. Wähle die echte (zum Beispiel deine Wetter-Integration oder deinen Regenmesser)."
     }
   },
   "entity": {
@@ -634,6 +640,10 @@
           "suggestion_outdated": "Ein neuerer Vorschlag hat diesen ersetzt. Öffne die Reparatur erneut."
         }
       }
+    },
+    "shared_moisture": {
+      "title": "Pflanzen teilen sich einen Bodenfeuchtesensor",
+      "description": "Diese Pflanzen nutzen denselben Bodenfeuchtesensor:\n\n{plants}\n\nSie lernen dann dieselben Gießvorgänge und sind gleichzeitig mit Gießen dran. Das passt, wenn sie wirklich in einem Topf stehen. Sonst wähle für jede Pflanze den richtigen Sensor (Einstellungen, Pflanzenmonitor Plus, Pflanze bearbeiten). Der Hinweis verschwindet, sobald jeder Sensor nur noch zu einer Pflanze gehört."
     }
   },
   "exceptions": {

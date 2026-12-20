@@ -46,7 +46,7 @@ You need Home Assistant 2026.9 or newer with the recorder (the default).
 3. **Choose the options** (all optional, later under **Configure**): the AI for limit suggestions, a weather entity, a to-do list for watering, the care calendar, a rain sensor. Use a rain sensor that measures intensity in mm/h; amount sensors ("rain today") stay above 0 until midnight.
 4. **Add a plant.** **Pflanzenmonitor Plus > Add plant** asks in four steps: name, species (helps the AI), room and picture; the sensors and whether it is outdoors; which readings count as a problem and the wait after watering; with the care calendar on, the care plan. **Three dots > Reconfigure** changes the same later.
 
-Plus only creates entities for sensors that are set. A removed sensor takes its entities along, its limits stay stored. When you rename a sensor, Plus follows.
+Plus only creates entities for sensors that are set. A removed sensor takes its entities along, its limits stay stored. When you rename a sensor, Plus follows. Two plants can share one soil moisture sensor (for example in one pot); Plus then lists them under **Settings > Repairs**, in case one was picked by mistake.
 
 <details>
 <summary>Install by hand</summary>

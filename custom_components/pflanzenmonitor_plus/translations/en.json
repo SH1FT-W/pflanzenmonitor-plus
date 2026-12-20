@@ -22,6 +22,9 @@
           "care_calendar": "Calendar \"Plant care\" with fertilizing and repotting dates of all plants, buttons \"Fertilized\" and \"Repotted\" per plant and, with an AI, a suggested care plan once per season. Turning it off removes the calendar and the buttons; the stored dates stay for turning it on again."
         }
       }
+    },
+    "error": {
+      "own_entity": "This is an entity of Pflanzenmonitor Plus itself. Choose the real one (for example your weather integration or rain gauge)."
     }
   },
   "config_subentries": {
@@ -69,7 +72,7 @@
         },
         "sensors": {
           "title": "Sensors",
-          "description": "The real sensors of this plant. Plus mirrors them on the plant's device page and checks them against the limits. Only soil moisture is needed for learning and watering forecasts; everything else is optional.",
+          "description": "The real sensors of this plant. Plus mirrors them on the plant's device page and checks them against the limits. Only soil moisture is needed for learning and watering forecasts; everything else is optional. Two plants can share one soil moisture sensor (for example in one pot); Plus then points it out under Repairs, in case it was picked by mistake.",
           "data": {
             "moisture_sensor": "Soil moisture",
             "temperature_sensor": "Air temperature",
@@ -133,6 +136,9 @@
           "care_calendar": "Calendar \"Plant care\" with fertilizing and repotting dates of all plants, buttons \"Fertilized\" and \"Repotted\" per plant and, with an AI, a suggested care plan once per season. Turning it off removes the calendar and the buttons; the stored dates stay for turning it on again."
         }
       }
+    },
+    "error": {
+      "own_entity": "This is an entity of Pflanzenmonitor Plus itself. Choose the real one (for example your weather integration or rain gauge)."
     }
   },
   "entity": {
@@ -634,6 +640,10 @@
           "suggestion_outdated": "A newer suggestion replaced this one. Open the repair again."
         }
       }
+    },
+    "shared_moisture": {
+      "title": "Plants share a soil moisture sensor",
+      "description": "These plants use the same soil moisture sensor:\n\n{plants}\n\nThey then learn the same waterings and are due for water at the same time. That is fine if they really share one pot. If not, choose the right sensor for each plant (Settings, Pflanzenmonitor Plus, edit plant). This notice disappears once each sensor belongs to one plant only."
     }
   },
   "exceptions": {

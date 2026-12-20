@@ -4,11 +4,11 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Final
 
 from homeassistant.config_entries import ConfigEntry, ConfigSubentry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import device_registry as dr, entity_registry as er
+from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 
 from . import care, health
 from .const import (
@@ -27,6 +27,9 @@ from .const import (
     SENSOR_KEYS,
     SUBENTRY_PLANT,
 )
+
+# Notice under Repairs: plants share one soil moisture sensor
+ISSUE_SHARED_MOISTURE: Final = "shared_moisture"
 
 
 def sensor_key(measurement: str) -> str:
@@ -89,6 +92,36 @@ def find_plants(entry: ConfigEntry) -> dict[str, Plant]:
     """Alle Pflanzen des Eintrags, nach Schlüssel."""
     plants = [from_subentry(s) for s in entry.subentries.values() if s.subentry_type == SUBENTRY_PLANT]
     return {p.key: p for p in plants}
+
+
+def shared_moisture(plants: Mapping[str, Plant]) -> dict[str, list[str]]:
+    """Soil moisture sensors used by more than one plant: sensor → plant names (sorted)."""
+    users: dict[str, list[str]] = {}
+    for plant in plants.values():
+        if plant.moisture:
+            users.setdefault(plant.moisture, []).append(plant.name)
+    return {sensor: sorted(names) for sensor, names in sorted(users.items()) if len(names) > 1}
+
+
+def sync_shared_moisture(hass: HomeAssistant, plants: Mapping[str, Plant]) -> None:
+    """Notice under Repairs while plants share one soil moisture sensor.
+
+    Only a notice, nothing is blocked: two plants in one pot share a sensor on purpose. But both then learn the
+    same watering and are watered together, so a wrong pick (copied plant) is worth pointing out.
+    """
+    if shared := shared_moisture(plants):
+        lines = [f"- {sensor}: {', '.join(names)}" for sensor, names in shared.items()]
+        ir.async_create_issue(
+            hass,
+            DOMAIN,
+            ISSUE_SHARED_MOISTURE,
+            is_fixable=False,
+            severity=ir.IssueSeverity.WARNING,
+            translation_key=ISSUE_SHARED_MOISTURE,
+            translation_placeholders={"plants": "\n".join(lines)},
+        )
+    else:
+        ir.async_delete_issue(hass, DOMAIN, ISSUE_SHARED_MOISTURE)
 
 
 def status_id(key: str) -> str:
