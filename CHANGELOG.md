@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 26.12.3 – 20.12.2026
 
 - Plant dialog: the picture must be a web address (https://...) or a path starting with `/` (for example
   `/local/images/plants/yucca.jpg` for a file in `config/www`). A bare file name like `yucca.jpg` was accepted
