@@ -27,7 +27,8 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: PlusCon
             ]
         live = coordinator.live.plants[key]
         plants[key] = {
-            "plant": asdict(plant) | {"problems": sorted(plant.problems)},
+            # The picture URL can carry a host name or a token
+            "plant": async_redact_data(asdict(plant), {"image"}) | {"problems": sorted(plant.problems)},
             "limits": coordinator.limits.plant(key),
             "live": live.dump() | {"state": live.result.state, "problems": live.result.problems},
             "source": coordinator.sources.get(plant.moisture or ""),

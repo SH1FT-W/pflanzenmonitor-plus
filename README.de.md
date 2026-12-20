@@ -214,7 +214,7 @@ Wenn du ein [Issue](https://github.com/SH1FT-W/pflanzenmonitor-plus/issues) öff
 
 ```bash
 python -m pytest tests -q -p no:logging --cov=custom_components.pflanzenmonitor_plus
-uvx ruff check . && uvx ruff format --check .
+uvx ruff@0.16.9 check . && uvx ruff@0.16.9 format --check .
 uvx mypy@2.3.1 --python-executable <venv>/bin/python
 python tools/pruefe-uebersetzungen.py    # strings.json gegen translations/*.json
 ```

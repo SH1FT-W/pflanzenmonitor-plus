@@ -133,6 +133,12 @@ class PlusOptionsFlow(OptionsFlow):
         return self.async_show_form(step_id="init", data_schema=_schema(shown), errors=errors)
 
 
+def _picture_ok(value: Any) -> bool:
+    """Empty, a path from the root (/local/...) or a web URL; a bare file name would load relative to the page."""
+    text = str(value or "").strip()
+    return not text or text.startswith(("/", "http://", "https://"))
+
+
 def _outdoor(hass: HomeAssistant, area_id: str | None) -> bool:
     """Räume wie Terrasse, Balkon, Garten gelten als draußen."""
     area = ar.async_get(hass).async_get_area(area_id) if area_id else None
@@ -159,7 +165,9 @@ class PlantFlow(ConfigSubentryFlow):
             if not str(user_input[CONF_NAME]).strip():
                 # Only spaces would give a plant (device, entities) without a name
                 errors[CONF_NAME] = "name_empty"
-            else:
+            if not _picture_ok(user_input.get(CONF_IMAGE)):
+                errors[CONF_IMAGE] = "image_invalid"
+            if not errors:
                 self.data |= {CONF_SPECIES: "", CONF_IMAGE: ""} | user_input
                 self.data[CONF_NAME] = str(user_input[CONF_NAME]).strip()
                 return await self.async_step_sensors()

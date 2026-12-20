@@ -39,7 +39,8 @@
       },
       "error": {
         "name_empty": "Gib der Pflanze einen Namen.",
-        "own_sensor": "Das ist ein Messwert von Pflanzenmonitor Plus selbst. Wähle den echten Sensor (zum Beispiel den deines Pflanzensensors)."
+        "own_sensor": "Das ist ein Messwert von Pflanzenmonitor Plus selbst. Wähle den echten Sensor (zum Beispiel den deines Pflanzensensors).",
+        "image_invalid": "Gib eine Webadresse (https://...) oder einen Pfad mit / am Anfang ein, zum Beispiel /local/images/plants/yucca.jpg. Ein reiner Dateiname wird nicht gefunden."
       },
       "step": {
         "user": {
@@ -54,7 +55,7 @@
           "data_description": {
             "species": "Botanischer oder deutscher Name. Steht als Modell auf der Geräteseite.",
             "area": "Raum der Pflanze. Bei Räumen wie Terrasse, Balkon oder Garten ist im nächsten Schritt „Draußen“ vorgewählt.",
-            "image": "URL oder Pfad eines Bildes, z. B. /local/images/plants/yucca.jpg (optional)."
+            "image": "Webadresse oder Pfad mit / am Anfang, z. B. /local/images/plants/yucca.jpg für eine Datei in config/www/images/plants (optional)."
           }
         },
         "reconfigure": {
@@ -67,7 +68,7 @@
           },
           "data_description": {
             "species": "Botanischer oder deutscher Name. Steht als Modell auf der Geräteseite.",
-            "image": "URL oder Pfad eines Bildes, z. B. /local/images/plants/yucca.jpg (optional)."
+            "image": "Webadresse oder Pfad mit / am Anfang, z. B. /local/images/plants/yucca.jpg für eine Datei in config/www/images/plants (optional)."
           }
         },
         "sensors": {
@@ -681,7 +682,7 @@
       "message": "{entity} ist kein Messwert einer Pflanze von Pflanzenmonitor Plus."
     },
     "sensor_not_found": {
-      "message": "Den Sensor {entity} gibt es nicht."
+      "message": "{entity} ist kein Sensor oder existiert nicht."
     },
     "not_a_plant": {
       "message": "{entity} gehört zu keiner Pflanze von Pflanzenmonitor Plus."

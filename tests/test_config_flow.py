@@ -334,3 +334,45 @@ async def test_shared_moisture_sensor_notice(hass: HomeAssistant, entry: MockCon
     hass.config_entries.async_update_subentry(entry, entry.subentries[subentry.subentry_id], data=original)
     await hass.async_block_till_done(wait_background_tasks=True)
     assert issues.async_get_issue(DOMAIN, "shared_moisture") is None
+
+
+@pytest.mark.usefixtures("house", "stats", "forecast")
+async def test_plant_picture_must_be_url_or_path(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    """A bare file name gives a broken picture; the form asks for a URL or a path from the root."""
+    await setup(hass, entry)
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_PLANT), context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"name": "Feige", "image": "feige.jpg"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "user"
+    assert result["errors"] == {"image": "image_invalid"}
+    # What was entered stays in the form
+    assert suggestions(result)["name"] == "Feige"
+    for picture in ("/local/images/feige.jpg", " https://example.com/feige.jpg ", "http://example.com/feige.jpg"):
+        flow = await hass.config_entries.subentries.async_init(
+            (entry.entry_id, SUBENTRY_PLANT), context={"source": SOURCE_USER}
+        )
+        flow = await hass.config_entries.subentries.async_configure(
+            flow["flow_id"], {"name": "Feige", "image": picture}
+        )
+        assert flow["step_id"] == "sensors", picture
+        hass.config_entries.subentries.async_abort(flow["flow_id"])
+
+
+@pytest.mark.usefixtures("house", "stats", "forecast")
+async def test_diagnostics_hide_the_picture(
+    hass: HomeAssistant, entry: MockConfigEntry, hass_client: ClientSessionGenerator
+) -> None:
+    """A picture URL can carry a host name or a token; diagnostics are attached to public issues."""
+    await setup(hass, entry)
+    subentry = entry.subentries[entry.runtime_data.plants[INSIDE].subentry_id]
+    hass.config_entries.async_update_subentry(
+        entry, subentry, data={**subentry.data, "image": "https://nas.example/photo.jpg?token=secret"}
+    )
+    await hass.async_block_till_done(wait_background_tasks=True)
+    diag = await get_diagnostics_for_config_entry(hass, hass_client, entry)
+    assert diag["plants"][INSIDE]["plant"]["image"] == "**REDACTED**"
+    assert "secret" not in str(diag)

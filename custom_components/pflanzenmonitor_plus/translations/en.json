@@ -39,7 +39,8 @@
       },
       "error": {
         "name_empty": "Enter a name for the plant.",
-        "own_sensor": "This is a reading of Pflanzenmonitor Plus itself. Choose the real sensor (for example the one of your plant sensor device)."
+        "own_sensor": "This is a reading of Pflanzenmonitor Plus itself. Choose the real sensor (for example the one of your plant sensor device).",
+        "image_invalid": "Enter a web address (https://...) or a path starting with /, for example /local/images/plants/yucca.jpg. A bare file name cannot be found."
       },
       "step": {
         "user": {
@@ -54,7 +55,7 @@
           "data_description": {
             "species": "Botanical or common name. Shown as model on the device page.",
             "area": "Room of the plant. Rooms like terrace, balcony or garden suggest \"outdoors\" in the next step.",
-            "image": "URL or path of a picture, e.g. /local/images/plants/yucca.jpg (optional)."
+            "image": "Web address or path starting with /, e.g. /local/images/plants/yucca.jpg for a file in config/www/images/plants (optional)."
           }
         },
         "reconfigure": {
@@ -67,7 +68,7 @@
           },
           "data_description": {
             "species": "Botanical or common name. Shown as model on the device page.",
-            "image": "URL or path of a picture, e.g. /local/images/plants/yucca.jpg (optional)."
+            "image": "Web address or path starting with /, e.g. /local/images/plants/yucca.jpg for a file in config/www/images/plants (optional)."
           }
         },
         "sensors": {
@@ -681,7 +682,7 @@
       "message": "{entity} is not a reading of a plant of Pflanzenmonitor Plus."
     },
     "sensor_not_found": {
-      "message": "The sensor {entity} does not exist."
+      "message": "{entity} is not a sensor or does not exist."
     },
     "not_a_plant": {
       "message": "{entity} does not belong to a plant of Pflanzenmonitor Plus."

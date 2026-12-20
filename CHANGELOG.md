@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- Plant dialog: the picture must be a web address (https://...) or a path starting with `/` (for example
+  `/local/images/plants/yucca.jpg` for a file in `config/www`). A bare file name like `yucca.jpg` was accepted
+  before and showed no picture; the form now says so at the field and keeps what was entered. A stored bare name
+  is asked for again the next time the plant is edited.
+- Diagnostics no longer contain the plant's picture address (it can carry a host name or a token).
+- Action `replace_sensor`: an entity that is not a sensor (for example a light) is now reported as "not a sensor
+  or does not exist" instead of "does not exist".
+- README: the development checks name the Ruff version the CI uses.
+
 ## 26.12.2 – 20.12.2026
 
 - Options and setup: an entity of Pflanzenmonitor Plus itself can no longer be chosen as the weather or the rain
