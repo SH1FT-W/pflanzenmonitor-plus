@@ -6,6 +6,9 @@ import math
 
 from homeassistant.const import STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
+
+from .const import DOMAIN
 
 
 def number_state(hass: HomeAssistant, entity_id: str | None) -> float | None:
@@ -19,3 +22,9 @@ def number_state(hass: HomeAssistant, entity_id: str | None) -> float | None:
     except ValueError:
         return None
     return value if math.isfinite(value) else None
+
+
+def own_entity(hass: HomeAssistant, entity_id: str) -> bool:
+    """True for an entity of Plus itself (a mirrored reading is no real sensor and would feed on itself)."""
+    item = er.async_get(hass).async_get(entity_id)
+    return item is not None and item.platform == DOMAIN

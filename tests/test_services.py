@@ -45,6 +45,9 @@ async def test_errors(hass: HomeAssistant, entry: MockConfigEntry) -> None:
         ("number.schlafzimmer_bogenhanf_min_bodenfeuchtigkeit", None, "not_a_meter"),
         (MOISTURE, "sensor.fehlt", "sensor_not_found"),
         (MOISTURE, "light.lampe", "sensor_not_found"),
+        # A reading of Plus itself is no real sensor
+        (MOISTURE, TEMPERATURE, "own_sensor"),
+        (MOISTURE, MOISTURE, "own_sensor"),
     ):
         with pytest.raises(ServiceValidationError) as err:
             await replace(hass, meter, new)

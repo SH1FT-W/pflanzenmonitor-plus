@@ -34,6 +34,10 @@
       "abort": {
         "reconfigure_successful": "The plant was changed."
       },
+      "error": {
+        "name_empty": "Enter a name for the plant.",
+        "own_sensor": "This is a reading of Pflanzenmonitor Plus itself. Choose the real sensor (for example the one of your plant sensor device)."
+      },
       "step": {
         "user": {
           "title": "Plant",
@@ -677,6 +681,9 @@
     },
     "date_in_future": {
       "message": "The date lies in the future."
+    },
+    "own_sensor": {
+      "message": "{entity} is a reading of Pflanzenmonitor Plus itself, not a real sensor."
     }
   },
   "services": {

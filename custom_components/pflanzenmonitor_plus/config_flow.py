@@ -49,6 +49,7 @@ from .const import (
     SUBENTRY_PLANT,
 )
 from .plants import sensor_key
+from .util import own_entity
 
 # Geräteklasse je Sensor (Auswahl nur passender Sensoren); Licht auch ohne Klasse (PPFD-Sensoren haben keine)
 DEVICE_CLASSES: dict[str, list[str] | None] = {
@@ -139,34 +140,52 @@ class PlantFlow(ConfigSubentryFlow):
         return await self._step_plant(user_input, area=False)
 
     async def _step_plant(self, user_input: dict[str, Any] | None, *, area: bool) -> SubentryFlowResult:
+        errors: dict[str, str] = {}
         if user_input is not None:
-            self.data |= {CONF_SPECIES: "", CONF_IMAGE: ""} | user_input
-            self.data[CONF_NAME] = str(user_input[CONF_NAME]).strip()
-            return await self.async_step_sensors()
+            if not str(user_input[CONF_NAME]).strip():
+                # Only spaces would give a plant (device, entities) without a name
+                errors[CONF_NAME] = "name_empty"
+            else:
+                self.data |= {CONF_SPECIES: "", CONF_IMAGE: ""} | user_input
+                self.data[CONF_NAME] = str(user_input[CONF_NAME]).strip()
+                return await self.async_step_sensors()
+        shown = user_input if user_input is not None else self.data
         fields: dict[Any, Any] = {
-            vol.Required(CONF_NAME, description={"suggested_value": self.data.get(CONF_NAME)}): TextSelector(),
-            vol.Optional(CONF_SPECIES, description={"suggested_value": self.data.get(CONF_SPECIES)}): TextSelector(),
+            vol.Required(CONF_NAME, description={"suggested_value": shown.get(CONF_NAME)}): TextSelector(),
+            vol.Optional(CONF_SPECIES, description={"suggested_value": shown.get(CONF_SPECIES)}): TextSelector(),
         }
         if area:
-            fields[vol.Optional(CONF_AREA)] = AreaSelector()
-        fields[vol.Optional(CONF_IMAGE, description={"suggested_value": self.data.get(CONF_IMAGE)})] = TextSelector()
-        return self.async_show_form(step_id="reconfigure" if not area else "user", data_schema=vol.Schema(fields))
+            fields[vol.Optional(CONF_AREA, description={"suggested_value": shown.get(CONF_AREA)})] = AreaSelector()
+        fields[vol.Optional(CONF_IMAGE, description={"suggested_value": shown.get(CONF_IMAGE)})] = TextSelector()
+        return self.async_show_form(
+            step_id="reconfigure" if not area else "user", data_schema=vol.Schema(fields), errors=errors
+        )
 
     async def async_step_sensors(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
+        errors: dict[str, str] = {}
         if user_input is not None:
-            self.data |= {sensor_key(m): user_input.get(sensor_key(m)) for m in health.SOURCES}
-            self.data[CONF_OUTDOOR] = bool(user_input.get(CONF_OUTDOOR))
-            return await self.async_step_problems()
+            # A reading of Plus shows up next to the real sensor in the picker but is no source
+            errors = {
+                sensor_key(m): "own_sensor"
+                for m in health.SOURCES
+                if (chosen := user_input.get(sensor_key(m))) and own_entity(self.hass, chosen)
+            }
+            if not errors:
+                self.data |= {sensor_key(m): user_input.get(sensor_key(m)) for m in health.SOURCES}
+                self.data[CONF_OUTDOOR] = bool(user_input.get(CONF_OUTDOOR))
+                return await self.async_step_problems()
+        # After an error the form shows what was entered
+        shown = user_input if user_input is not None else self.data
         fields: dict[Any, Any] = {}
         for m in health.SOURCES:
             key = sensor_key(m)
             config = EntitySelectorConfig(domain="sensor")
             if classes := DEVICE_CLASSES[m]:
                 config["device_class"] = classes
-            fields[vol.Optional(key, description={"suggested_value": self.data.get(key)})] = EntitySelector(config)
-        outdoor = self.data.get(CONF_OUTDOOR, _outdoor(self.hass, self.data.get(CONF_AREA)))
+            fields[vol.Optional(key, description={"suggested_value": shown.get(key)})] = EntitySelector(config)
+        outdoor = shown.get(CONF_OUTDOOR, _outdoor(self.hass, self.data.get(CONF_AREA)))
         fields[vol.Optional(CONF_OUTDOOR, default=outdoor)] = BooleanSelector()
-        return self.async_show_form(step_id="sensors", data_schema=vol.Schema(fields))
+        return self.async_show_form(step_id="sensors", data_schema=vol.Schema(fields), errors=errors)
 
     async def async_step_problems(self, user_input: dict[str, Any] | None = None) -> SubentryFlowResult:
         if user_input is not None:

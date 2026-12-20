@@ -13,6 +13,7 @@ import voluptuous as vol
 from . import care, health
 from .const import DOMAIN
 from .plants import sensor_key
+from .util import own_entity
 
 SERVICE_REPLACE_SENSOR: Final = "replace_sensor"
 ATTR_METER: Final = "meter_entity"
@@ -85,6 +86,10 @@ async def _replace(call: ServiceCall) -> None:
     if new is not None and (not new.startswith(f"{Platform.SENSOR}.") or hass.states.get(new) is None):
         raise ServiceValidationError(
             translation_domain=DOMAIN, translation_key="sensor_not_found", translation_placeholders={"entity": new}
+        )
+    if new is not None and own_entity(hass, new):
+        raise ServiceValidationError(
+            translation_domain=DOMAIN, translation_key="own_sensor", translation_placeholders={"entity": new}
         )
     subentry = entry.subentries[plant.subentry_id]
     hass.config_entries.async_update_subentry(entry, subentry, data={**subentry.data, sensor_key(measurement): new})

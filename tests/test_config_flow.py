@@ -237,3 +237,41 @@ def test_translations_have_no_tags() -> None:
     folder = Path(__file__).parent.parent / "custom_components" / "pflanzenmonitor_plus"
     for path in [folder / "strings.json", *(folder / "translations").glob("*.json")]:
         assert "<" not in path.read_text(encoding="utf-8"), path.name
+
+
+@pytest.mark.usefixtures("house", "stats", "forecast")
+async def test_plant_name_must_not_be_blank(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    """A name of only spaces would make a plant without a name; the form asks again."""
+    await setup(hass, entry)
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_PLANT), context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.subentries.async_configure(result["flow_id"], {"name": "   "})
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "user"
+    assert result["errors"] == {"name": "name_empty"}
+    result = await hass.config_entries.subentries.async_configure(result["flow_id"], {"name": "Feige"})
+    assert result["step_id"] == "sensors"
+
+
+@pytest.mark.usefixtures("house", "stats", "forecast")
+async def test_own_readings_are_no_source(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    """A reading of Plus (it shows up next to the real sensor in the picker) cannot be a plant's sensor."""
+    await setup(hass, entry)
+    subentry_id = entry.runtime_data.plants[INSIDE].subentry_id
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_PLANT), context={"source": SOURCE_RECONFIGURE, "subentry_id": subentry_id}
+    )
+    result = await hass.config_entries.subentries.async_configure(result["flow_id"], {"name": "Bogenhanf"})
+    own = "sensor.schlafzimmer_bogenhanf_bodenfeuchtigkeit"
+    assert hass.states.get(own) is not None
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"moisture_sensor": own, "temperature_sensor": "sensor.bogenhanf_temperatur"}
+    )
+    assert result["type"] is FlowResultType.FORM
+    assert result["step_id"] == "sensors"
+    assert result["errors"] == {"moisture_sensor": "own_sensor"}
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"moisture_sensor": "sensor.bogenhanf_bodenfeuchtigkeit"}
+    )
+    assert result["step_id"] == "problems"

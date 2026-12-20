@@ -34,6 +34,10 @@
       "abort": {
         "reconfigure_successful": "Die Pflanze wurde geändert."
       },
+      "error": {
+        "name_empty": "Gib der Pflanze einen Namen.",
+        "own_sensor": "Das ist ein Messwert von Pflanzenmonitor Plus selbst. Wähle den echten Sensor (zum Beispiel den deines Pflanzensensors)."
+      },
       "step": {
         "user": {
           "title": "Pflanze",
@@ -677,6 +681,9 @@
     },
     "date_in_future": {
       "message": "Das Datum liegt in der Zukunft."
+    },
+    "own_sensor": {
+      "message": "{entity} ist ein Messwert von Pflanzenmonitor Plus selbst, kein echter Sensor."
     }
   },
   "services": {

@@ -24,6 +24,7 @@ Worauf sich dieses Repo bei Home Assistant verlässt. Bei jeder Änderung am Cod
 | Logbuch über die Aktion `logbook.log` (`name`, `message`, `domain`, `entity_id`) | `live.py` `_logbook` | `tests/test_live.py` `test_status_mirror_and_logbook` |
 | HA schreibt das Mikro-Zeichen in Einheiten als griechisches μ | `live.py` `ppfd_factor` | `tests/test_live.py` `test_ppfd_source` |
 | `NumberEntity` mit `NumberDeviceClass.TEMPERATURE` und `°C` rechnet in die Systemeinheit um | `number.py` | `tests/test_live.py` `test_limits_from_number_entities` |
+| Eintrag in der Entitäts-Registry: `platform` ist die Domain der Integration, die die Entität anlegt (so erkennt Plus seine eigenen Messwerte, die nicht als Quelle taugen) | `util.py` `own_entity` (`config_flow.py` Schritt „Sensoren“, `services.py` `_replace`) | `tests/test_config_flow.py` `test_own_readings_are_no_source`, `tests/test_services.py` `test_errors` |
 | `automations_with_entity`/`scripts_with_entity` finden Automationen/Skripte zu einer Entitäts-ID | `plant_monitor.py` `_references` | `tests/test_plant_monitor.py` `test_references_after_an_earlier_move` |
 | Recorder `statistics_during_period(hass, start, None, ids, "hour", None, {"mean","min","max"})` | `coordinator.py` `_fetch` | Tests über `stats` |
 | `weather.get_forecasts` mit `type: hourly` und `return_response`; Antwort kann ausbleiben (Zeitgrenze 30 s, dann ohne Vorhersage) | `coordinator.py` `_forecast` | `tests/test_init.py` `test_forecast_unavailable`, `test_hanging_forecast_hits_timeout` |

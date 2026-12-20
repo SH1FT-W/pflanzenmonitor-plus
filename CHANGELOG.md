@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Plant dialog: a name of only spaces is no longer accepted (it made a plant without a name); the form asks for
+  a name.
+- Plant dialog and action `replace_sensor`: a reading of Pflanzenmonitor Plus itself (it shows up in the sensor
+  picker next to the real sensor, e.g. "Yucca Soil moisture") can no longer be chosen as a plant's sensor; it would
+  only mirror itself. The dialog now says so at the field and keeps what was entered.
+- Tests: files Home Assistant writes into the test configuration are no longer part of the repository.
 - Checked with Home Assistant 2026.12: Plus runs unchanged. The tests now open repair dialogs the way Home Assistant
   expects since 2026.12 (the old way stops working in 2027.12).
 
