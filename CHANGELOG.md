@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 26.12.2 – 20.12.2026
 
 - Options and setup: an entity of Pflanzenmonitor Plus itself can no longer be chosen as the weather or the rain
   sensor (same check as for a plant's sensors); the form says so at the field and keeps what was entered.

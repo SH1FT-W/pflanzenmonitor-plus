@@ -31,7 +31,7 @@ Plus kann, was der [Plant Monitor](https://github.com/Olen/homeassistant-plant) 
 | Gieß-Aufgaben auf einer To-do-Liste | Eine To-do-Liste, in den Optionen gewählt |
 | Pflegekalender fürs Düngen und Umtopfen | Die Option *Pflegekalender* (Standard aus); mit KI ein Pflegeplan je Jahreszeit |
 
-**Neu in 26.11:** Gieß-Aufgaben auf einer To-do-Liste und ein optionaler Pflegekalender. Plus zieht Pflanzen nicht mehr selbst aus dem Plant Monitor um; dafür gibt es eine Anleitung. Alle Änderungen stehen im [Changelog](CHANGELOG.md) (englisch).
+**Neu in 26.12:** ein Hinweis unter Reparaturen, wenn sich Pflanzen einen Bodenfeuchtesensor teilen; ein Messwert von Plus selbst lässt sich nicht mehr als Sensor, Wetter oder Regensensor wählen. **26.11:** Gieß-Aufgaben auf einer To-do-Liste und ein optionaler Pflegekalender; Umzug vom Plant Monitor per Anleitung. Alle Änderungen stehen im [Changelog](CHANGELOG.md) (englisch).
 
 <a id="loslegen"></a><a id="installation"></a><a id="einrichtung"></a>
 ## Loslegen

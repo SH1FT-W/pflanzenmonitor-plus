@@ -32,7 +32,7 @@ It does what [Plant Monitor](https://github.com/Olen/homeassistant-plant) does, 
 | Watering tasks on a to-do list | A to-do list, chosen in the options |
 | Care calendar for fertilizing and repotting | The option *Care calendar* (off by default); with AI, a care plan per season |
 
-**New in 26.11:** watering tasks on a to-do list and an optional care calendar. Plus no longer moves plants from Plant Monitor by itself; there is a guide instead. Every change is in the [changelog](CHANGELOG.md).
+**New in 26.12:** a notice under Repairs when plants share a soil moisture sensor; a reading of Plus itself can no longer be picked as a sensor, weather or rain sensor. **26.11:** watering tasks on a to-do list and an optional care calendar; moving from Plant Monitor by a guide. Every change is in the [changelog](CHANGELOG.md).
 
 <a id="get-started"></a><a id="installation"></a><a id="install"></a><a id="set-up"></a>
 ## Get started
