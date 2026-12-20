@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 26.12.1 – 20.12.2026
 
 - Plant dialog: a name of only spaces is no longer accepted (it made a plant without a name); the form asks for
   a name.
