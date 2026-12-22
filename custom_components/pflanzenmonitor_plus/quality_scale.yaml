@@ -133,7 +133,8 @@ rules:
     status: done
     comment: >-
       Hinweis mit Anleitung, solange der Plant Monitor eingerichtet ist; Automationen/Skripte, die nach einem Umzug
-      (bis 26.11.2) noch alte plant.*-IDs nutzen; Pflanzen, die sich einen Bodenfeuchtesensor teilen; offener KI-Vorschlag für Grenzwerte bzw. Pflegeplan mit Dialog (Übernehmen/Ablehnen). Alle
+      (bis 26.11.2) noch alte plant.*-IDs nutzen; Pflanzen, die sich einen Bodenfeuchtesensor teilen; Sensoren, die seit einem Tag
+      schweigen; offener KI-Vorschlag für Grenzwerte bzw. Pflegeplan mit Dialog (Übernehmen/Ablehnen). Alle
       verschwinden von selbst.
   stale-devices:
     status: done

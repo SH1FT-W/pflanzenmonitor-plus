@@ -28,6 +28,7 @@ from . import health
 from .const import DOMAIN, DROPOUT_HOLD, LIGHT_TICK, RESTORE_HOLD
 from .limits import Limits
 from .plants import Plant, entity_id, status_id
+from .silence import Silence
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -76,6 +77,10 @@ def ppfd_factor(unit: str | None) -> float | None:
         return None
     prefix = text.split("mol", 1)[0].strip().lower()
     return {"µ": 1e-6, "μ": 1e-6, "u": 1e-6, "m": 1e-3}.get(prefix, 1.0)
+
+
+def _words(hass: HomeAssistant) -> dict[str, str]:
+    return WORDS.get(hass.config.language, WORDS["en"])
 
 
 class PlantLive:
@@ -242,7 +247,7 @@ class PlantLive:
         """Beginn und Ende eines Problems ins Logbuch (Sensor ausgefallen = weder neu noch behoben)."""
         if result.state is None:
             return
-        words = WORDS.get(self.hass.config.language, WORDS["en"])
+        words = _words(self.hass)
         messages = []
         for problem in result.problems:
             m = problem["sensor_type"]
@@ -285,6 +290,7 @@ class Live:
         self.limits = limits
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry_id}.live")
         self.plants: dict[str, PlantLive] = {}
+        self.silence: Silence
         self._started = False
         # Speichern angesetzt (async_delay_save verschiebt bei jedem Aufruf, Sensoren melden aber ständig)
         self._pending = False
@@ -296,12 +302,16 @@ class Live:
         self.plants = {
             key: PlantLive(self.hass, plant, self.limits, saved.get(key), self._save) for key, plant in plants.items()
         }
+        self.silence = Silence(
+            self.hass, plants, stored.get("silence") if isinstance(stored, dict) else None, lambda: _words(self.hass)
+        )
 
     @callback
     def async_start(self) -> list[CALLBACK_TYPE]:
         unsubs: list[CALLBACK_TYPE] = []
         for plant in self.plants.values():
             unsubs += plant.async_start()
+        unsubs += self.silence.async_start()
         self._started = True
         return unsubs
 
@@ -313,7 +323,10 @@ class Live:
 
     def _data(self) -> dict[str, Any]:
         self._pending = False
-        return {"plants": {key: plant.dump() for key, plant in self.plants.items()}}
+        return {
+            "plants": {key: plant.dump() for key, plant in self.plants.items()},
+            "silence": self.silence.dump(),
+        }
 
     async def async_flush(self) -> None:
         """Beim Entladen sofort speichern (sonst ginge der verzögerte Stand beim Neuladen verloren)."""

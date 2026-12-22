@@ -16,7 +16,7 @@
         },
         "data_description": {
           "ai_task": "KI-Aufgaben-Entität (z. B. Claude). Sobald eine Pflanze gelernt ist, schlägt sie höchstens einmal im Monat passende Grenzwerte nach Pflanzenart vor (Bodenfeuchte, Temperatur, Bodentemperatur, Luftfeuchte, Helligkeit, Tageslicht; nur Werte mit Sensor). Es ändert sich nichts, bis du übernimmst. Leer lassen = keine Vorschläge. Mit eingeschaltetem Pflegekalender schlägt sie außerdem einmal je Jahreszeit einen Pflegeplan vor (Düngen, Umtopfen).",
-          "weather": "Stündliche Vorhersage für Regen- und Frosthinweise bei Pflanzen draußen.",
+          "weather": "Stündliche Vorhersage für Regen- und Frosthinweise bei Pflanzen draußen. Zur Wahl stehen Wetter-Entitäten mit stündlicher Vorhersage.",
           "rain_sensor": "Gemessene Regenintensität (mm/h). Damit unterscheidet Plus bei Pflanzen draußen Regen vom Gießen; ohne (oder bevor er Verlauf hat) zählen Anstiege draußen als unbekannt und „Zuletzt gegossen“ bleibt dort leer.",
           "todo_list": "Ist eine Pflanze fällig, legt Plus hier eine Aufgabe „Yucca gießen“ (für eine Pflanze namens Yucca) an (mit Fälligkeitsdatum, wenn die Liste das kann), höchstens eine offene je Pflanze. Sie wird von selbst erledigt, sobald die Bodenfeuchte wieder steigt; hakst du sie ab, wartet Plus auf das nächste Gießen. Leer lassen = keine Aufgaben.",
           "care_calendar": "Kalender „Pflanzenpflege“ mit Dünge- und Umtopfterminen aller Pflanzen, Knöpfe „Gedüngt“ und „Umgetopft“ je Pflanze und mit KI einmal je Jahreszeit ein Vorschlag für den Pflegeplan. Ausschalten entfernt Kalender und Knöpfe; die gespeicherten Termine bleiben fürs Wiedereinschalten erhalten."
@@ -49,11 +49,13 @@
           "data": {
             "name": "Name",
             "species": "Art",
+            "sensor_device": "Sensorgerät",
             "area": "Raum",
             "image": "Bild"
           },
           "data_description": {
             "species": "Botanischer oder deutscher Name. Steht als Modell auf der Geräteseite.",
+            "sensor_device": "Füllt die Sensoren im nächsten Schritt aus, damit du nicht jeden einzeln wählen musst (optional).",
             "area": "Raum der Pflanze. Bei Räumen wie Terrasse, Balkon oder Garten ist im nächsten Schritt „Draußen“ vorgewählt.",
             "image": "Webadresse oder Pfad mit / am Anfang, z. B. /local/images/plants/yucca.jpg für eine Datei in config/www/images/plants (optional)."
           }
@@ -131,7 +133,7 @@
         },
         "data_description": {
           "ai_task": "KI-Aufgaben-Entität (z. B. Claude). Sobald eine Pflanze gelernt ist, schlägt sie höchstens einmal im Monat passende Grenzwerte nach Pflanzenart vor (Bodenfeuchte, Temperatur, Bodentemperatur, Luftfeuchte, Helligkeit, Tageslicht; nur Werte mit Sensor). Es ändert sich nichts, bis du übernimmst. Leer lassen = keine Vorschläge. Mit eingeschaltetem Pflegekalender schlägt sie außerdem einmal je Jahreszeit einen Pflegeplan vor (Düngen, Umtopfen).",
-          "weather": "Stündliche Vorhersage für Regen- und Frosthinweise bei Pflanzen draußen.",
+          "weather": "Stündliche Vorhersage für Regen- und Frosthinweise bei Pflanzen draußen. Zur Wahl stehen Wetter-Entitäten mit stündlicher Vorhersage.",
           "rain_sensor": "Gemessene Regenintensität (mm/h). Damit unterscheidet Plus bei Pflanzen draußen Regen vom Gießen; ohne (oder bevor er Verlauf hat) zählen Anstiege draußen als unbekannt und „Zuletzt gegossen“ bleibt dort leer.",
           "todo_list": "Ist eine Pflanze fällig, legt Plus hier eine Aufgabe „Yucca gießen“ (für eine Pflanze namens Yucca) an (mit Fälligkeitsdatum, wenn die Liste das kann), höchstens eine offene je Pflanze. Sie wird von selbst erledigt, sobald die Bodenfeuchte wieder steigt; hakst du sie ab, wartet Plus auf das nächste Gießen. Leer lassen = keine Aufgaben.",
           "care_calendar": "Kalender „Pflanzenpflege“ mit Dünge- und Umtopfterminen aller Pflanzen, Knöpfe „Gedüngt“ und „Umgetopft“ je Pflanze und mit KI einmal je Jahreszeit ein Vorschlag für den Pflegeplan. Ausschalten entfernt Kalender und Knöpfe; die gespeicherten Termine bleiben fürs Wiedereinschalten erhalten."
@@ -629,7 +631,7 @@
         "step": {
           "init": {
             "title": "{plant}: Pflegeplan",
-            "description": "Bisher: {current}\n\nVorschlag: {proposed}\n\n{reason}\n\n**Übernehmen** schreibt den Plan in die Pflanze (jederzeit änderbar über „Pflanze bearbeiten“). **Ablehnen** behält den bisherigen Plan; die KI wird in der nächsten Jahreszeit wieder gefragt.",
+            "description": "Bisher: {current}\n\nVorschlag: {proposed}\n\n{reason}\n\n**Übernehmen** schreibt den Plan in die Pflanze (jederzeit änderbar über das Zahnrad bei der Pflanze). **Ablehnen** behält den bisherigen Plan; die KI wird in der nächsten Jahreszeit wieder gefragt.",
             "menu_options": {
               "accept": "Übernehmen",
               "reject": "Ablehnen"
@@ -644,7 +646,15 @@
     },
     "shared_moisture": {
       "title": "Pflanzen teilen sich einen Bodenfeuchtesensor",
-      "description": "Diese Pflanzen nutzen denselben Bodenfeuchtesensor:\n\n{plants}\n\nSie lernen dann dieselben Gießvorgänge und sind gleichzeitig mit Gießen dran. Das passt, wenn sie wirklich in einem Topf stehen. Sonst wähle für jede Pflanze den richtigen Sensor (Einstellungen, Pflanzenmonitor Plus, Pflanze bearbeiten). Der Hinweis verschwindet, sobald jeder Sensor nur noch zu einer Pflanze gehört."
+      "description": "Diese Pflanzen nutzen denselben Bodenfeuchtesensor:\n\n{plants}\n\nSie lernen dann dieselben Gießvorgänge und sind gleichzeitig mit Gießen dran. Das passt, wenn sie wirklich in einem Topf stehen. Sonst wähle für jede Pflanze den richtigen Sensor (Einstellungen, Pflanzenmonitor Plus, Zahnrad bei der Pflanze). Der Hinweis verschwindet, sobald jeder Sensor nur noch zu einer Pflanze gehört."
+    },
+    "silent_sensor": {
+      "title": "{plant}: Messwerte bleiben aus",
+      "description": "Von diesen Sensoren kam seit mindestens einem Tag nichts mehr:\n\n{sensors}\n\nMeist ist die Batterie leer oder der Sensor außer Reichweite. Bis er wieder meldet, wird {plant} bei diesen Messwerten nicht geprüft.\n\nGibt es den Sensor nicht mehr oder wurde er ersetzt, wähle den neuen aus oder leere das Feld (Einstellungen, Pflanzenmonitor Plus, Zahnrad bei der Pflanze). Ist er nur vorübergehend weggeräumt, kannst du diesen Hinweis ignorieren. Er verschwindet von selbst, sobald die Sensoren wieder melden."
+    },
+    "silent_sensors": {
+      "title": "Die Sensoren von {count} Pflanzen melden sich nicht mehr",
+      "description": "Von diesen Sensoren kam seit mindestens einem Tag nichts mehr:\n\n{plants}\n\nSind viele auf einmal stumm, sieh zuerst nach dem, was sie gemeinsam haben: Gateway oder Bluetooth-Proxy, die App des Herstellers oder deren Integration. Sonst sind die Batterien leer.\n\nBis sie wieder melden, werden die Pflanzen bei diesen Messwerten nicht geprüft. Der Hinweis verschwindet dann von selbst."
     }
   },
   "exceptions": {

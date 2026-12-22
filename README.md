@@ -32,7 +32,7 @@ It does what [Plant Monitor](https://github.com/Olen/homeassistant-plant) does, 
 | Watering tasks on a to-do list | A to-do list, chosen in the options |
 | Care calendar for fertilizing and repotting | The option *Care calendar* (off by default); with AI, a care plan per season |
 
-**New in 26.12:** a notice under Repairs when plants share a soil moisture sensor; a reading of Plus itself can no longer be picked as a sensor, weather or rain sensor. **26.11:** watering tasks on a to-do list and an optional care calendar; moving from Plant Monitor by a guide. Every change is in the [changelog](CHANGELOG.md).
+**New in 26.12:** a notice under Repairs when a sensor has been silent for a day or plants share a soil moisture sensor; the sensor device fills in a new plant's sensors; a reading of Plus itself can no longer be picked as a sensor, weather or rain sensor. **26.11:** watering tasks on a to-do list and an optional care calendar; moving from Plant Monitor by a guide. Every change is in the [changelog](CHANGELOG.md).
 
 <a id="get-started"></a><a id="installation"></a><a id="install"></a><a id="set-up"></a>
 ## Get started
@@ -44,9 +44,11 @@ You need Home Assistant 2026.9 or newer with the recorder (the default).
 1. **Install it.** Search for **Pflanzenmonitor Plus** under **Settings > Marketplace** (called HACS before Home Assistant 2026.11), download it and restart Home Assistant.
 2. **Add the integration.** **Settings > Devices & services > Add integration > Pflanzenmonitor Plus**. There is exactly one entry; the plants are listed under it.
 3. **Choose the options** (all optional, later under **Configure**): the AI for limit suggestions, a weather entity, a to-do list for watering, the care calendar, a rain sensor. Use a rain sensor that measures intensity in mm/h; amount sensors ("rain today") stay above 0 until midnight.
-4. **Add a plant.** **Pflanzenmonitor Plus > Add plant** asks in four steps: name, species (helps the AI), room and picture; the sensors and whether it is outdoors; which readings count as a problem and the wait after watering; with the care calendar on, the care plan. **Three dots > Reconfigure** changes the same later.
+4. **Add a plant.** **Pflanzenmonitor Plus > Add plant** asks in four steps: name, species (helps the AI), the sensor device (fills in the next step), room and picture; the sensors and whether it is outdoors; which readings count as a problem and the wait after watering; with the care calendar on, the care plan. The **gear** next to the plant changes the same later.
 
 Plus only creates entities for sensors that are set. A removed sensor takes its entities along, its limits stay stored. When you rename a sensor, Plus follows. Two plants can share one soil moisture sensor (for example in one pot); Plus then lists them under **Settings > Repairs**, in case one was picked by mistake.
+
+A sensor that has been silent for a day shows up under **Settings > Repairs** too, with the plant and since when; the notice goes away once the sensor reports again. If more than three plants are affected at once (a gateway is down), there is one notice for all.
 
 <details>
 <summary>Install by hand</summary>
@@ -195,6 +197,7 @@ New suggestions also show under **Settings > Repairs**, with Accept and Reject i
 
 - **"No data":** the moisture sensor has no long-term statistics yet. It needs `state_class: measurement`.
 - **"Water in" unknown:** no history yet, the soil is not drying (first 24 hours after watering), or the moisture sensor has been silent for more than 7 days. Up to then the days count down from its last value.
+- **Notice about missing readings:** the sensor has had no value for a day, or its device has sent nothing at all. An unchanged value alone does not count, many integrations only report changes. For a sensor without a device (for example a template sensor) only a missing value counts. Time in which Home Assistant was off is left out, and after a restart the notice waits an hour. Put a sensor away for the winter? Choose **Ignore** in the notice.
 - **Status unknown:** no sensor of the plant reports a value. Check the reading entities and their source sensor.
 - **AI suggestion stays "None yet":** the plant is not learned yet, or the AI did not answer (attribute "last error"). "Ask AI now" shows the error directly.
 

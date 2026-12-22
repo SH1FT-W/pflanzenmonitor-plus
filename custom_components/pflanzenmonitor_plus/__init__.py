@@ -175,6 +175,7 @@ def _rename(hass: HomeAssistant, entry: PlusConfigEntry, old: str, new: str) -> 
     for subentry in entry.subentries.values():
         changed = {sensor_key(m): new for m in health.SOURCES if subentry.data.get(sensor_key(m)) == old}
         if changed:
+            entry.runtime_data.live.silence.rename(old, new)
             hass.config_entries.async_update_subentry(entry, subentry, data={**subentry.data, **changed})
 
 

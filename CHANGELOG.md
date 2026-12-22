@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **New: silent sensors show up under Repairs.** A sensor that has had no value for a day, or whose device has sent
+  nothing at all for a day, is listed with its plant and since when. The notice goes away once the sensor reports
+  again. More than three plants at once (a gateway is down) share one notice. Time in which Home Assistant was off does
+  not count, and after a restart sensors get an hour to report. A notice can be ignored for one plant (sensor put away
+  for the winter) without hiding the others.
+- **New: "Sensor device" when adding a plant.** Choosing it fills in soil moisture, temperature, humidity, illuminance,
+  conductivity and CO2 in the next step, instead of picking each one. A reading the device has twice stays empty.
+- Plant dialog: the readings of Plus itself are no longer offered as sensors.
+- Setup and options: only weather entities with an hourly forecast are offered and suggested. The others never gave
+  "Rain expected" or "Frost risk". A weather entity chosen before stays.
+- README and notices name the gear next to a plant for changing it, as Home Assistant shows it.
+
 ## 26.12.4 – 22.12.2026
 
 - **Fixed: frost risk and rain expected with °F or inches.** The forecast comes in the units of the weather entity;

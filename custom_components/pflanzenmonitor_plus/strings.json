@@ -16,7 +16,7 @@
         },
         "data_description": {
           "ai_task": "AI task entity (e.g. Claude). Once a plant is learned, it suggests suitable limits for the species at most once a month (soil moisture, temperature, soil temperature, humidity, illuminance, daily light; only values with a sensor). Nothing changes until you accept. Leave empty to turn suggestions off. With the care calendar on, it also suggests a care plan (fertilizing, repotting) once per season.",
-          "weather": "Hourly forecast for rain and frost warnings of plants outdoors.",
+          "weather": "Hourly forecast for rain and frost warnings of plants outdoors. Listed are weather entities with an hourly forecast.",
           "rain_sensor": "Measured rain intensity (mm/h). Lets Plus tell rain from watering for plants outdoors; without it (or before it has history), rises outdoors count as unknown and \"Last watered\" stays empty there.",
           "todo_list": "When a plant is due for watering, Plus adds a task \"Water Yucca\" (for a plant called Yucca) here (with the due date if the list supports it), at most one open task per plant. It is completed by itself once the soil moisture rises again; if you check it off, Plus waits for the next watering. Leave empty to turn tasks off.",
           "care_calendar": "Calendar \"Plant care\" with fertilizing and repotting dates of all plants, buttons \"Fertilized\" and \"Repotted\" per plant and, with an AI, a suggested care plan once per season. Turning it off removes the calendar and the buttons; the stored dates stay for turning it on again."
@@ -49,11 +49,13 @@
           "data": {
             "name": "Name",
             "species": "Species",
+            "sensor_device": "Sensor device",
             "area": "Room",
             "image": "Picture"
           },
           "data_description": {
             "species": "Botanical or common name. Shown as model on the device page.",
+            "sensor_device": "Fills in the sensors in the next step, so you do not have to pick each one (optional).",
             "area": "Room of the plant. Rooms like terrace, balcony or garden suggest \"outdoors\" in the next step.",
             "image": "Web address or path starting with /, e.g. /local/images/plants/yucca.jpg for a file in config/www/images/plants (optional)."
           }
@@ -131,7 +133,7 @@
         },
         "data_description": {
           "ai_task": "AI task entity (e.g. Claude). Once a plant is learned, it suggests suitable limits for the species at most once a month (soil moisture, temperature, soil temperature, humidity, illuminance, daily light; only values with a sensor). Nothing changes until you accept. Leave empty to turn suggestions off. With the care calendar on, it also suggests a care plan (fertilizing, repotting) once per season.",
-          "weather": "Hourly forecast for rain and frost warnings of plants outdoors.",
+          "weather": "Hourly forecast for rain and frost warnings of plants outdoors. Listed are weather entities with an hourly forecast.",
           "rain_sensor": "Measured rain intensity (mm/h). Lets Plus tell rain from watering for plants outdoors; without it (or before it has history), rises outdoors count as unknown and \"Last watered\" stays empty there.",
           "todo_list": "When a plant is due for watering, Plus adds a task \"Water Yucca\" (for a plant called Yucca) here (with the due date if the list supports it), at most one open task per plant. It is completed by itself once the soil moisture rises again; if you check it off, Plus waits for the next watering. Leave empty to turn tasks off.",
           "care_calendar": "Calendar \"Plant care\" with fertilizing and repotting dates of all plants, buttons \"Fertilized\" and \"Repotted\" per plant and, with an AI, a suggested care plan once per season. Turning it off removes the calendar and the buttons; the stored dates stay for turning it on again."
@@ -629,7 +631,7 @@
         "step": {
           "init": {
             "title": "{plant}: care plan",
-            "description": "Current: {current}\n\nSuggested: {proposed}\n\n{reason}\n\n**Accept** writes the plan into the plant (you can change it any time with \"Edit plant\"). **Reject** keeps the current plan; the AI is asked again next season.",
+            "description": "Current: {current}\n\nSuggested: {proposed}\n\n{reason}\n\n**Accept** writes the plan into the plant (you can change it any time with the gear next to the plant). **Reject** keeps the current plan; the AI is asked again next season.",
             "menu_options": {
               "accept": "Accept",
               "reject": "Reject"
@@ -644,7 +646,15 @@
     },
     "shared_moisture": {
       "title": "Plants share a soil moisture sensor",
-      "description": "These plants use the same soil moisture sensor:\n\n{plants}\n\nThey then learn the same waterings and are due for water at the same time. That is fine if they really share one pot. If not, choose the right sensor for each plant (Settings, Pflanzenmonitor Plus, edit plant). This notice disappears once each sensor belongs to one plant only."
+      "description": "These plants use the same soil moisture sensor:\n\n{plants}\n\nThey then learn the same waterings and are due for water at the same time. That is fine if they really share one pot. If not, choose the right sensor for each plant (Settings, Pflanzenmonitor Plus, gear next to the plant). This notice disappears once each sensor belongs to one plant only."
+    },
+    "silent_sensor": {
+      "title": "{plant}: readings are missing",
+      "description": "Nothing has come from these sensors for at least a day:\n\n{sensors}\n\nUsually the battery is empty or the sensor is out of range. Until it reports again, {plant} is not checked for these readings.\n\nIf the sensor is gone or was replaced, choose the new one or clear the field (Settings, Pflanzenmonitor Plus, gear next to the plant). If it is only put away for a while, ignore this notice. It disappears by itself once the sensors report again."
+    },
+    "silent_sensors": {
+      "title": "No readings from the sensors of {count} plants",
+      "description": "Nothing has come from these sensors for at least a day:\n\n{plants}\n\nWhen many are silent at once, look at what they have in common first: the gateway or Bluetooth proxy, the hub's app or its integration. Otherwise the batteries are empty.\n\nUntil they report again, the plants are not checked for these readings. This notice disappears by itself once they do."
     }
   },
   "exceptions": {

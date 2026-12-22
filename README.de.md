@@ -31,7 +31,7 @@ Plus kann, was der [Plant Monitor](https://github.com/Olen/homeassistant-plant) 
 | Gieß-Aufgaben auf einer To-do-Liste | Eine To-do-Liste, in den Optionen gewählt |
 | Pflegekalender fürs Düngen und Umtopfen | Die Option *Pflegekalender* (Standard aus); mit KI ein Pflegeplan je Jahreszeit |
 
-**Neu in 26.12:** ein Hinweis unter Reparaturen, wenn sich Pflanzen einen Bodenfeuchtesensor teilen; ein Messwert von Plus selbst lässt sich nicht mehr als Sensor, Wetter oder Regensensor wählen. **26.11:** Gieß-Aufgaben auf einer To-do-Liste und ein optionaler Pflegekalender; Umzug vom Plant Monitor per Anleitung. Alle Änderungen stehen im [Changelog](CHANGELOG.md) (englisch).
+**Neu in 26.12:** ein Hinweis unter Reparaturen, wenn ein Sensor seit einem Tag schweigt oder sich Pflanzen einen Bodenfeuchtesensor teilen; das Sensorgerät füllt die Sensoren einer neuen Pflanze aus; ein Messwert von Plus selbst lässt sich nicht mehr als Sensor, Wetter oder Regensensor wählen. **26.11:** Gieß-Aufgaben auf einer To-do-Liste und ein optionaler Pflegekalender; Umzug vom Plant Monitor per Anleitung. Alle Änderungen stehen im [Changelog](CHANGELOG.md) (englisch).
 
 <a id="loslegen"></a><a id="installation"></a><a id="einrichtung"></a>
 ## Loslegen
@@ -43,9 +43,11 @@ Du brauchst Home Assistant 2026.9 oder neuer mit Recorder (Standard).
 1. **Installieren.** Unter **Einstellungen > Marketplace** (vor Home Assistant 2026.11 heißt er HACS) nach **Pflanzenmonitor Plus** suchen, herunterladen und Home Assistant neu starten.
 2. **Integration hinzufügen.** **Einstellungen > Geräte & Dienste > Integration hinzufügen > Pflanzenmonitor Plus**. Es gibt genau einen Eintrag; die Pflanzen hängen darunter.
 3. **Optionen wählen** (alle optional, später unter **Konfigurieren**): die KI für Grenzwert-Vorschläge, eine Wetter-Entität, eine To-do-Liste fürs Gießen, den Pflegekalender, einen Regensensor. Der Regensensor muss die Intensität in mm/h messen; Mengen-Sensoren („Regen heute“) bleiben bis Mitternacht über 0.
-4. **Pflanze hinzufügen.** **Pflanzenmonitor Plus > Pflanze hinzufügen** fragt in vier Schritten: Name, Art (hilft der KI), Raum und Bild; die Sensoren und ob sie draußen steht; welche Messwerte als Problem zählen und die Wartezeit nach dem Gießen; mit Pflegekalender den Pflegeplan. **Drei-Punkte-Menü > Neu konfigurieren** ändert dasselbe später.
+4. **Pflanze hinzufügen.** **Pflanzenmonitor Plus > Pflanze hinzufügen** fragt in vier Schritten: Name, Art (hilft der KI), das Sensorgerät (füllt den nächsten Schritt aus), Raum und Bild; die Sensoren und ob sie draußen steht; welche Messwerte als Problem zählen und die Wartezeit nach dem Gießen; mit Pflegekalender den Pflegeplan. Das **Zahnrad** bei der Pflanze ändert dasselbe später.
 
 Plus legt nur Entitäten zu vorhandenen Sensoren an. Ein abgewählter Sensor nimmt seine Entitäten mit, seine Grenzwerte bleiben gespeichert. Benennst du einen Sensor um, zieht Plus das nach. Zwei Pflanzen können sich einen Bodenfeuchtesensor teilen (zum Beispiel in einem Topf); Plus listet sie dann unter **Einstellungen > Reparaturen**, falls einer versehentlich gewählt wurde.
+
+Auch ein Sensor, der seit einem Tag schweigt, erscheint unter **Einstellungen > Reparaturen**, mit Pflanze und seit wann; der Hinweis verschwindet, sobald der Sensor wieder meldet. Sind mehr als drei Pflanzen auf einmal betroffen (ein Gateway ist ausgefallen), gibt es einen Hinweis für alle.
 
 <details>
 <summary>Von Hand installieren</summary>
@@ -194,6 +196,7 @@ Neue Vorschläge erscheinen auch unter **Einstellungen > Reparaturen**, mit Übe
 
 - **„Keine Daten“:** Der Feuchtesensor hat noch keine Langzeitstatistik. Er braucht `state_class: measurement`.
 - **„Gießen in“ unbekannt:** Noch kein Verlauf, die Erde trocknet gerade nicht ab (erste 24 Stunden nach dem Gießen), oder der Feuchtesensor schweigt seit mehr als 7 Tagen. Bis dahin zählen die Tage ab seinem letzten Wert herunter.
+- **Hinweis auf fehlende Messwerte:** Der Sensor hat seit einem Tag keinen Wert, oder von seinem Gerät kam gar nichts mehr. Ein gleichbleibender Wert allein zählt nicht, viele Integrationen melden nur Änderungen. Bei einem Sensor ohne Gerät (etwa einem Template-Sensor) zählt nur ein fehlender Wert. Zeit, in der Home Assistant aus war, zählt nicht, und nach einem Neustart wartet der Hinweis eine Stunde. Sensor für den Winter weggeräumt? Im Hinweis **Ignorieren** wählen.
 - **Zustand unbekannt:** Kein Sensor der Pflanze meldet einen Wert. Messwert-Entitäten und ihren Quellsensor prüfen.
 - **KI-Vorschlag bleibt „Noch keiner“:** Die Pflanze ist noch nicht gelernt, oder die KI hat nicht geantwortet (Attribut „Letzter Fehler“). „KI jetzt fragen“ zeigt den Fehler direkt.
 
