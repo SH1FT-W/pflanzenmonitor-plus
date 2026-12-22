@@ -12,8 +12,10 @@
 <meta property="og:title" content="Pflanzenmonitor Plus for Home Assistant">
 <meta property="og:description" content="Status, limits and a learned watering forecast for every plant, with AI-suggested limits you approve. Local, no cloud.">
 <meta property="og:image" content="https://sh1ft-w.github.io/pflanzenmonitor-plus/images/readme-title-social.png">
-<link rel="icon" href="logo.png">
+<link rel="icon" href="logo-128.png">
 <!-- Shared SH1FT-W design, version 2 (tokens, Archivo, navigation, light/dark, DE/EN, the lanes) -->
+<link rel="preload" as="font" type="font/woff2" href="https://sh1ft-w.github.io/theme/v2/fonts/archivo-latin-wdth-italic.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="https://sh1ft-w.github.io/theme/v2/fonts/archivo-latin-wdth-normal.woff2" crossorigin>
 <link rel="stylesheet" href="https://sh1ft-w.github.io/theme/v2/theme.css">
 <script src="https://sh1ft-w.github.io/theme/v2/theme.js"></script>
 <style>
@@ -268,7 +270,7 @@ h1 em, h2 em { color: inherit !important; font-style: inherit; }
 
 <div class="navwrap">
   <nav class="nav" aria-label="Site">
-    <a class="brand" href="#top"><img src="logo.png" alt="">Pflanzenmonitor Plus</a>
+    <a class="brand" href="#top"><img src="logo-128.png" alt="" width="28" height="28">Pflanzenmonitor Plus</a>
     <div class="nav-links">
       <a href="#features"><span class="en">Features</span><span class="de">Funktionen</span></a>
       <a href="#learning"><span class="en">Learning</span><span class="de">Lernen</span></a>
@@ -289,7 +291,7 @@ h1 em, h2 em { color: inherit !important; font-style: inherit; }
 <section class="hero" id="top">
   <div class="wrap">
     <div>
-      <img class="mark" src="logo.png" alt="" width="64" height="64">
+      <img class="mark" src="logo-128.png" alt="" width="64" height="64">
       <h1><span class="en">Your plants, understood.</span><span class="de">Deine Pflanzen, verstanden.</span></h1>
       <p class="lead reveal d2"><span class="en">Pflanzenmonitor Plus watches every plant against its limits, <strong>learns from the soil moisture when it was watered and when it needs water again</strong>, and lets an AI suggest limits for the species, approved by you. It does everything Plant Monitor does, and moving over takes a few steps per plant.</span><span class="de">Pflanzenmonitor Plus prüft jede Pflanze gegen ihre Grenzwerte, <strong>lernt aus der Bodenfeuchte, wann gegossen wurde und wann sie wieder Wasser braucht</strong>, und lässt eine KI Grenzwerte nach Pflanzenart vorschlagen, freigegeben von dir. Es kann alles, was der Plant Monitor kann, und der Umstieg sind wenige Schritte je Pflanze.</span></p>
       <div class="cta reveal d3">
@@ -324,7 +326,7 @@ h1 em, h2 em { color: inherit !important; font-style: inherit; }
       <div class="tile reveal d1"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 16.6A5 5 0 0 0 18 7h-1.3A8 8 0 1 0 4 15.3"/><path d="M8 19v2M8 13v2M16 19v2M16 13v2M12 21v2M12 15v2"/></svg></div><h3><span class="en">Rain and frost outdoors</span><span class="de">Regen und Frost draußen</span></h3><p><span class="en">Rain does not count as watering. "Rain expected" and "Frost risk" from the hourly forecast against the plant's minimum temperature.</span><span class="de">Regen zählt nicht als Gießen. „Regen erwartet“ und „Frostgefahr“ aus der stündlichen Vorhersage gegen die Mindesttemperatur der Pflanze.</span></p></div>
       <div class="tile reveal d2"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></div><h3><span class="en">Automations</span><span class="de">Automationen</span></h3><p><span class="en">43 triggers and 35 conditions: a problem started, a reading became too low or too high, a sensor became stale. Target plants by area or label.</span><span class="de">43 Auslöser und 35 Bedingungen: ein Problem beginnt, ein Messwert wird zu niedrig oder zu hoch, ein Sensor veraltet. Pflanzen auch über Raum oder Label wählen.</span></p></div>
     </div>
-    <p class="cap reveal"><span class="en"><strong>New in 26.12:</strong> a notice when plants share a soil moisture sensor. <strong>26.11:</strong> watering tasks on a to-do list and an optional care calendar. <a href="https://github.com/SH1FT-W/pflanzenmonitor-plus/blob/main/CHANGELOG.md">Every change in the changelog</a></span><span class="de"><strong>Neu in 26.12:</strong> ein Hinweis, wenn sich Pflanzen einen Bodenfeuchtesensor teilen. <strong>26.11:</strong> Gieß-Aufgaben auf einer To-do-Liste und ein optionaler Pflegekalender. <a href="https://github.com/SH1FT-W/pflanzenmonitor-plus/blob/main/CHANGELOG.md">Alle Änderungen im Changelog</a></span></p>
+    <p class="cap reveal"><span class="en"><strong>New in 26.12:</strong> a notice when a sensor has been silent for a day or plants share a soil moisture sensor. Choose the sensor device and a new plant's sensors are filled in. <strong>26.11:</strong> watering tasks on a to-do list and an optional care calendar. <a href="https://github.com/SH1FT-W/pflanzenmonitor-plus/blob/main/CHANGELOG.md">Every change in the changelog</a></span><span class="de"><strong>Neu in 26.12:</strong> ein Hinweis, wenn ein Sensor einen Tag lang schweigt oder sich Pflanzen einen Bodenfeuchtesensor teilen. Sensorgerät wählen, und die Sensoren einer neuen Pflanze sind eingetragen. <strong>26.11:</strong> Gieß-Aufgaben auf einer To-do-Liste und ein optionaler Pflegekalender. <a href="https://github.com/SH1FT-W/pflanzenmonitor-plus/blob/main/CHANGELOG.md">Alle Änderungen im Changelog</a></span></p>
   </div>
 </section>
 
@@ -456,7 +458,7 @@ h1 em, h2 em { color: inherit !important; font-style: inherit; }
 
 <footer>
   <div class="wrap">
-    <span class="brand"><img src="logo.png" alt="">Pflanzenmonitor Plus</span>
+    <span class="brand"><img src="logo-128.png" alt="" width="28" height="28">Pflanzenmonitor Plus</span>
     <nav>
       <a href="https://github.com/SH1FT-W/pflanzenmonitor-plus#readme">README</a>
       <a href="https://github.com/SH1FT-W/pflanzenmonitor-plus/blob/main/CHANGELOG.md">Changelog</a>
@@ -490,7 +492,7 @@ h1 em, h2 em { color: inherit !important; font-style: inherit; }
     function show(v) { if (v && el) el.textContent = 'Version ' + v; }
     fetch('https://raw.githubusercontent.com/SH1FT-W/pflanzenmonitor-plus/main/custom_components/pflanzenmonitor_plus/manifest.json', { cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (j) { if (j && j.version) show(String(j.version)); else throw 0; })
+      .then(function (j) { if (j && /^\d+\.\d+\.\d+$/.test(j.version)) show(String(j.version)); else throw 0; })
       .catch(function () {
         fetch('https://api.github.com/repos/SH1FT-W/pflanzenmonitor-plus/releases/latest')
           .then(function (r) { return r.ok ? r.json() : null; })
