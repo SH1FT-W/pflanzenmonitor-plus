@@ -23,7 +23,7 @@ async def async_setup_entry(
     if not coordinator.weather:
         return
     for plant in coordinator.plants.values():
-        if plant.outdoor and plant.moisture:
+        if plant.outdoor:
             async_add_entities(
                 [RainExpected(coordinator, plant), FrostRisk(coordinator, plant)], config_subentry_id=plant.subentry_id
             )
@@ -38,11 +38,13 @@ class RainExpected(PlantEntity, BinarySensorEntity):
     @property
     def is_on(self) -> bool | None:
         item = self.item
-        return None if item is None else item.rain is not None
+        return None if item is None or not item.forecast else item.rain is not None
 
     @property
     def extra_state_attributes(self) -> Mapping[str, Any] | None:
-        rain = self.item.rain if self.item else None
+        if self.item is None or not self.item.forecast:
+            return None
+        rain = self.item.rain
         return {"amount": rain.amount if rain else 0.0, "until": rain.until.isoformat() if rain else None}
 
 

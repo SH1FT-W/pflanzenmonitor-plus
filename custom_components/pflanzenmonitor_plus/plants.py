@@ -150,8 +150,9 @@ def unique_ids(plant: Plant, *, ai: bool, weather: bool, care: bool) -> dict[str
         ids |= {f"{key}_{k}": "sensor" for k in SENSOR_KEYS}
         if ai:
             ids |= {f"{key}_suggestion": "sensor"} | {f"{key}_{k}": "button" for k in AI_KEYS if k != "suggestion"}
-        if plant.outdoor and weather:
-            ids |= {f"{key}_{k}": "binary_sensor" for k in OUTDOOR_KEYS}
+    # Frost and rain matter for every plant outdoors, also without a soil moisture sensor
+    if plant.outdoor and weather:
+        ids |= {f"{key}_{k}": "binary_sensor" for k in OUTDOOR_KEYS}
     return ids
 
 

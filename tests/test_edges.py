@@ -42,6 +42,25 @@ async def test_old_issue_and_missing_min_temperature(
 
 
 @pytest.mark.usefixtures("stats")
+async def test_frost_without_moisture_sensor(
+    hass: HomeAssistant, entry: MockConfigEntry, forecast: list[dict[str, Any]]
+) -> None:
+    """A potted lemon outdoors without a soil sensor still gets frost risk and rain expected."""
+    add_plant(hass, OUTSIDE, "Zitrone", "zitrone", "Terrasse", outdoor=True)
+    pending(hass, OUTSIDE).pop("moisture_sensor")
+    forecast[20]["temperature"] = 1.0
+    await setup(hass, entry)
+    frost = hass.states.get("binary_sensor.terrasse_zitrone_frostgefahr")
+    assert frost is not None
+    assert frost.state == "on"
+    assert hass.states.get("binary_sensor.terrasse_zitrone_regen_erwartet") is not None
+    # Still there after a reload (not cleaned up as an orphan)
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done(wait_background_tasks=True)
+    assert hass.states.get("binary_sensor.terrasse_zitrone_frostgefahr") is not None
+
+
+@pytest.mark.usefixtures("stats")
 async def test_plant_without_moisture_sensor(hass: HomeAssistant, entry: MockConfigEntry) -> None:
     """Nur Temperatur: Zustand, Spiegel und Grenzwerte, aber nichts Gelerntes."""
     add_plant(hass, "PLANTBARE0001", "Nackt", "nackt", "Flur")
@@ -66,7 +85,7 @@ async def test_odd_forecast_response(hass: HomeAssistant, entry: MockConfigEntry
     await setup(hass, entry)
     rain = hass.states.get("binary_sensor.terrasse_olivenbaum_regen_erwartet")
     assert rain is not None
-    assert rain.state == "off"
+    assert rain.state == "unknown"
 
 
 @pytest.mark.usefixtures("house", "stats", "forecast")

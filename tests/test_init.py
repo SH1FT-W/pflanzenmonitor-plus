@@ -124,13 +124,13 @@ async def test_forecast_unavailable(hass: HomeAssistant, entry: MockConfigEntry)
     await setup(hass, entry)
     rain = hass.states.get("binary_sensor.terrasse_olivenbaum_regen_erwartet")
     assert rain is not None
-    assert rain.state == "off"
+    assert rain.state == "unknown", "without a forecast nobody knows, that is not 'no rain'"
+    assert "amount" not in rain.attributes
     frost = hass.states.get("binary_sensor.terrasse_olivenbaum_frostgefahr")
     assert frost is not None
     assert frost.state == "unknown"
 
 
-async def test_no_weather_no_binary_sensors(hass: HomeAssistant) -> None:
 async def test_us_forecast_units(hass: HomeAssistant, entry: MockConfigEntry, forecast: list[dict[str, Any]]) -> None:
     """The forecast comes in the units of the weather entity: 30 °F is frost, 0.1 in is rain."""
     hass.states.async_set("weather.haus", "cloudy", {"temperature_unit": "°F", "precipitation_unit": "in"})
@@ -171,6 +171,7 @@ async def test_silent_sensor_keeps_the_due_date(hass: HomeAssistant, entry: Mock
     assert state.state == "unknown", "more than a week without a reading: no guess"
 
 
+async def test_no_weather_no_binary_sensors(hass: HomeAssistant) -> None:
     entry = MockConfigEntry(domain=DOMAIN, data={}, options={})
     entry.add_to_hass(hass)
     await setup(hass, entry)

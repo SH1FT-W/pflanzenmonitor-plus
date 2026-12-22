@@ -14,13 +14,20 @@ from typing import TYPE_CHECKING, Any, Final
 
 from homeassistant.components.recorder import get_instance
 from homeassistant.components.recorder.statistics import statistics_during_period
-from homeassistant.components.weather import DOMAIN as WEATHER_DOMAIN, SERVICE_GET_FORECASTS
+from homeassistant.components.weather import (
+    ATTR_WEATHER_PRECIPITATION_UNIT,
+    ATTR_WEATHER_TEMPERATURE_UNIT,
+    DOMAIN as WEATHER_DOMAIN,
+    SERVICE_GET_FORECASTS,
+)
 from homeassistant.config_entries import ConfigEntry
+from homeassistant.const import UnitOfLength, UnitOfTemperature
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
 from homeassistant.util import dt as dt_util
+from homeassistant.util.unit_conversion import BaseUnitConverter, DistanceConverter, TemperatureConverter
 
 from . import model
 from .const import (
@@ -85,6 +92,8 @@ class PlantData:
     moisture: float | None
     rain: Rain | None = None
     frost: Frost | None = None
+    # False without a forecast: "no rain expected" and "nobody knows" are not the same
+    forecast: bool = False
 
 
 def _samples(rows: list[Any]) -> list[model.Sample]:
@@ -200,7 +209,27 @@ class PlusCoordinator(DataUpdateCoordinator[dict[str, PlantData]]):
             return None
         forecast = (response or {}).get(self.weather, {})
         items = forecast.get("forecast") if isinstance(forecast, dict) else None
-        return [i for i in items if isinstance(i, dict)] if isinstance(items, list) else None
+        return self._metric([i for i in items if isinstance(i, dict)]) if isinstance(items, list) else None
+
+    def _metric(self, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """Forecast in °C and mm: Home Assistant answers in the units of the weather entity (°F and inches in the
+        US), while limits, `RAIN_AMOUNT` and `FROST_DEFAULT` are metric."""
+        state = self.hass.states.get(self.weather or "")
+        attributes = state.attributes if state else {}
+        temperature = attributes.get(ATTR_WEATHER_TEMPERATURE_UNIT)
+        depth = attributes.get(ATTR_WEATHER_PRECIPITATION_UNIT)
+        return [
+            item
+            | {
+                "temperature": _converted(
+                    TemperatureConverter, item.get("temperature"), temperature, UnitOfTemperature.CELSIUS
+                ),
+                "precipitation": _converted(
+                    DistanceConverter, item.get("precipitation"), depth, UnitOfLength.MILLIMETERS
+                ),
+            }
+            for item in items
+        ]
 
     def _rain(self, forecast: list[dict[str, Any]], now: datetime) -> Rain | None:
         amount, until = 0.0, None
@@ -248,6 +277,9 @@ class PlusCoordinator(DataUpdateCoordinator[dict[str, PlantData]]):
                 rain=rain,
                 rain_since=rain_since,
             )
+            if value is None and samples:
+                # Sensor silent: the soil dries on, the forecast must not start anew from the last value every time
+                learned[plant.key] = model.aged(learned[plant.key], stamps[plant.key] - samples[-1].t)
         return learned
 
     async def _async_update_data(self) -> dict[str, PlantData]:
@@ -264,6 +296,7 @@ class PlusCoordinator(DataUpdateCoordinator[dict[str, PlantData]]):
         for key, plant in self.plants.items():
             item = PlantData(learned=learned[key], moisture=current[key])
             if plant.outdoor and forecast is not None:
+                item.forecast = True
                 item.rain = rain
                 limit = self.limits.get(key, "min_temperature") if plant.has("temperature") else None
                 item.frost = self._frost(forecast, now, limit)
@@ -277,9 +310,6 @@ class PlusCoordinator(DataUpdateCoordinator[dict[str, PlantData]]):
         return value if value is not None else self.live.plants[plant.key].values.get("moisture")
 
     def _stamp(self, plant: Plant, value: float | None, now: datetime) -> datetime:
-            if value is None and samples:
-                # Sensor silent: the soil dries on, the forecast must not start anew from the last value every time
-                learned[plant.key] = model.aged(learned[plant.key], stamps[plant.key] - samples[-1].t)
         """Zeitpunkt für den aktuellen Wert.
 
         Ist die Feuchte gerade gesprungen (Gießen), bekommt der aktuelle Wert den Stundenbeginn der ersten Erkennung –
@@ -364,6 +394,14 @@ def _when(item: dict[str, Any]) -> datetime | None:
     if when is not None and when.tzinfo is None:
         when = when.replace(tzinfo=dt_util.get_default_time_zone())
     return when
+
+
+def _converted(converter: type[BaseUnitConverter], value: Any, unit: Any, to: str) -> float | None:
+    """Number in the unit `to`; without a known unit it counts as metric already."""
+    number = _float(value)
+    if number is None or unit == to or unit not in converter.VALID_UNITS:
+        return number
+    return round(converter.convert(number, unit, to), 2)
 
 
 def _float(value: Any) -> float | None:
