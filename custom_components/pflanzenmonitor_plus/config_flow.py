@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from homeassistant.components.sensor import SensorDeviceClass
+from homeassistant.components.weather import WeatherEntityFeature
 from homeassistant.config_entries import (
     SOURCE_RECONFIGURE,
     ConfigEntry,
@@ -14,18 +15,22 @@ from homeassistant.config_entries import (
     OptionsFlow,
     SubentryFlowResult,
 )
+from homeassistant.const import ATTR_SUPPORTED_FEATURES
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
 from homeassistant.helpers.selector import (
     AreaSelector,
     BooleanSelector,
     EntitySelector,
     EntitySelectorConfig,
+    EntityWithDeviceFilterSelectorConfig,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
+    SelectOptionDict,
     SelectSelector,
     SelectSelectorConfig,
+    SelectSelectorMode,
     TextSelector,
 )
 import voluptuous as vol
@@ -64,6 +69,68 @@ DEVICE_CLASSES: dict[str, list[str] | None] = {
 }
 
 
+HOURLY_WEATHER = EntityWithDeviceFilterSelectorConfig(
+    domain="weather", supported_features=["weather.WeatherEntityFeature.FORECAST_HOURLY"]
+)
+# Only in the dialog, not stored: the device whose sensors fill in the next step
+CONF_SENSOR_DEVICE = "sensor_device"
+
+
+def _own_sensors(hass: HomeAssistant, shown: dict[str, Any]) -> list[str]:
+    """Sensors of Plus itself: not offered as a source.
+
+    One that is already chosen (stored by an old version) stays valid for the selector, so that the form can say what
+    is wrong instead of failing with a bare validation error.
+    """
+    chosen = {value for value in shown.values() if isinstance(value, str)}
+    return sorted(
+        e.entity_id
+        for e in er.async_get(hass).entities.values()
+        if e.platform == DOMAIN and e.domain == "sensor" and e.entity_id not in chosen
+    )
+
+
+def _device_class(item: er.RegistryEntry) -> str | None:
+    return item.device_class or item.original_device_class
+
+
+def _sensor_devices(hass: HomeAssistant) -> list[SelectOptionDict]:
+    """Devices with exactly one soil moisture sensor (a gateway with one per plant names no single plant)."""
+    count: dict[str, int] = {}
+    for item in er.async_get(hass).entities.values():
+        if (
+            item.device_id
+            and item.domain == "sensor"
+            and item.platform != DOMAIN
+            and not item.disabled_by
+            and _device_class(item) == SensorDeviceClass.MOISTURE
+        ):
+            count[item.device_id] = count.get(item.device_id, 0) + 1
+    devices = dr.async_get(hass)
+    options = [
+        SelectOptionDict(value=device.id, label=device.name_by_user or device.name or device.id)
+        for device_id, sensors in count.items()
+        if sensors == 1 and (device := devices.async_get(device_id))
+    ]
+    return sorted(options, key=lambda option: option["label"].lower())
+
+
+def _device_sensors(hass: HomeAssistant, device_id: str) -> dict[str, str]:
+    """The device's sensor per reading; a reading the device has more than once is left to the user."""
+    items = [
+        e for e in er.async_entries_for_device(er.async_get(hass), device_id) if e.domain == "sensor" and not e.hidden
+    ]
+    found: dict[str, str] = {}
+    for m, classes in DEVICE_CLASSES.items():
+        if m == "soil_temperature":
+            # Same device class as the air temperature, a plant sensor with one of them measures the air
+            continue
+        wanted = classes or [SensorDeviceClass.ILLUMINANCE]
+        if len(ids := [e.entity_id for e in items if _device_class(e) in wanted]) == 1:
+            found[sensor_key(m)] = ids[0]
+    return found
+
+
 def _own_sources(hass: HomeAssistant, user_input: dict[str, Any]) -> dict[str, str]:
     """Errors for weather and rain sensor that are entities of Plus itself (no source, it would feed on itself)."""
     return {
@@ -80,7 +147,8 @@ def _schema(current: dict[str, Any]) -> vol.Schema:
                 EntitySelectorConfig(domain="ai_task")
             ),
             vol.Optional(CONF_WEATHER, description={"suggested_value": current.get(CONF_WEATHER)}): EntitySelector(
-                EntitySelectorConfig(domain="weather")
+                # Only weather with an hourly forecast; the others never gave rain or frost
+                EntitySelectorConfig(filter=HOURLY_WEATHER)
             ),
             vol.Optional(CONF_RAIN_SENSOR, description={"suggested_value": current.get(CONF_RAIN_SENSOR)}): (
                 EntitySelector(
@@ -107,7 +175,11 @@ class PlusConfigFlow(ConfigFlow, domain=DOMAIN):
                 return self.async_create_entry(title="Pflanzenmonitor Plus", data={}, options=user_input)
             # After an error the form shows what was entered
             return self.async_show_form(step_id="user", data_schema=_schema(user_input), errors=errors)
-        weathers = sorted(self.hass.states.async_entity_ids("weather"))
+        weathers = sorted(
+            state.entity_id
+            for state in self.hass.states.async_all("weather")
+            if state.attributes.get(ATTR_SUPPORTED_FEATURES, 0) & WeatherEntityFeature.FORECAST_HOURLY
+        )
         tasks = sorted(self.hass.states.async_entity_ids("ai_task"))
         suggestion = {CONF_AI_TASK: tasks[0] if tasks else None, CONF_WEATHER: weathers[0] if weathers else None}
         return self.async_show_form(step_id="user", data_schema=_schema(suggestion))
@@ -174,6 +246,8 @@ class PlantFlow(ConfigSubentryFlow):
                 errors[CONF_IMAGE] = "image_invalid"
             if not errors:
                 self.data |= {CONF_SPECIES: "", CONF_IMAGE: ""} | user_input
+                if device := self.data.pop(CONF_SENSOR_DEVICE, None):
+                    self.data |= _device_sensors(self.hass, device)
                 self.data[CONF_NAME] = str(user_input[CONF_NAME]).strip()
                 return await self.async_step_sensors()
         shown = user_input if user_input is not None else self.data
@@ -181,6 +255,10 @@ class PlantFlow(ConfigSubentryFlow):
             vol.Required(CONF_NAME, description={"suggested_value": shown.get(CONF_NAME)}): TextSelector(),
             vol.Optional(CONF_SPECIES, description={"suggested_value": shown.get(CONF_SPECIES)}): TextSelector(),
         }
+        if area and (devices := _sensor_devices(self.hass)):
+            fields[vol.Optional(CONF_SENSOR_DEVICE, description={"suggested_value": shown.get(CONF_SENSOR_DEVICE)})] = (
+                SelectSelector(SelectSelectorConfig(options=devices, mode=SelectSelectorMode.DROPDOWN))
+            )
         if area:
             fields[vol.Optional(CONF_AREA, description={"suggested_value": shown.get(CONF_AREA)})] = AreaSelector()
         fields[vol.Optional(CONF_IMAGE, description={"suggested_value": shown.get(CONF_IMAGE)})] = TextSelector()
@@ -204,9 +282,10 @@ class PlantFlow(ConfigSubentryFlow):
         # After an error the form shows what was entered
         shown = user_input if user_input is not None else self.data
         fields: dict[Any, Any] = {}
+        own = _own_sensors(self.hass, shown)
         for m in health.SOURCES:
             key = sensor_key(m)
-            config = EntitySelectorConfig(domain="sensor")
+            config = EntitySelectorConfig(domain="sensor", exclude_entities=own)
             if classes := DEVICE_CLASSES[m]:
                 config["device_class"] = classes
             fields[vol.Optional(key, description={"suggested_value": shown.get(key)})] = EntitySelector(config)

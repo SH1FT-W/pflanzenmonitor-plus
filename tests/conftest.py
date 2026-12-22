@@ -199,7 +199,7 @@ def forecast(hass: HomeAssistant) -> list[dict[str, Any]]:
     for h in range(48):
         t = now() + timedelta(hours=h + 1)
         items.append({"datetime": t.isoformat(), "temperature": 8.0, "precipitation": 0.0})
-    hass.states.async_set("weather.haus", "cloudy")
+    hass.states.async_set("weather.haus", "cloudy", {"supported_features": 2})
 
     async def handler(call: ServiceCall) -> ServiceResponse:
         return {"weather.haus": {"forecast": items}}

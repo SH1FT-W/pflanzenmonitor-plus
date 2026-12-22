@@ -66,6 +66,14 @@ async def test_user_flow_suggests_weather(hass: HomeAssistant) -> None:
     assert again["reason"] == "single_instance_allowed"
 
 
+@pytest.mark.usefixtures("forecast")
+async def test_weather_without_hourly_forecast_is_not_suggested(hass: HomeAssistant) -> None:
+    """It would never give rain or frost; it is not suggested although it comes first in the alphabet."""
+    hass.states.async_set("weather.daily_only", "sunny", {"supported_features": 1})
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert suggestions(result)[CONF_WEATHER] == "weather.haus"
+
+
 async def test_user_flow_without_weather(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     result = await hass.config_entries.flow.async_configure(result["flow_id"], {})
@@ -261,15 +269,20 @@ async def test_plant_name_must_not_be_blank(hass: HomeAssistant, entry: MockConf
 
 @pytest.mark.usefixtures("house", "stats", "forecast")
 async def test_own_readings_are_no_source(hass: HomeAssistant, entry: MockConfigEntry) -> None:
-    """A reading of Plus (it shows up next to the real sensor in the picker) cannot be a plant's sensor."""
+    """A reading of Plus is not offered as a plant's sensor; one stored by an old version is named in the form."""
     await setup(hass, entry)
     subentry_id = entry.runtime_data.plants[INSIDE].subentry_id
+    own = "sensor.schlafzimmer_bogenhanf_bodenfeuchtigkeit"
+    subentry = entry.subentries[subentry_id]
+    hass.config_entries.async_update_subentry(entry, subentry, data={**subentry.data, "moisture_sensor": own})
+    await hass.async_block_till_done(wait_background_tasks=True)
     result = await hass.config_entries.subentries.async_init(
         (entry.entry_id, SUBENTRY_PLANT), context={"source": SOURCE_RECONFIGURE, "subentry_id": subentry_id}
     )
     result = await hass.config_entries.subentries.async_configure(result["flow_id"], {"name": "Bogenhanf"})
-    own = "sensor.schlafzimmer_bogenhanf_bodenfeuchtigkeit"
-    assert hass.states.get(own) is not None
+    excluded = result["data_schema"].schema["temperature_sensor"].config["exclude_entities"]
+    assert "sensor.schlafzimmer_bogenhanf_temperatur" in excluded
+    assert own not in excluded
     result = await hass.config_entries.subentries.async_configure(
         result["flow_id"], {"moisture_sensor": own, "temperature_sensor": "sensor.bogenhanf_temperatur"}
     )
@@ -280,6 +293,58 @@ async def test_own_readings_are_no_source(hass: HomeAssistant, entry: MockConfig
         result["flow_id"], {"moisture_sensor": "sensor.bogenhanf_bodenfeuchtigkeit"}
     )
     assert result["step_id"] == "problems"
+
+
+@pytest.mark.usefixtures("house", "stats", "forecast")
+async def test_sensor_device_fills_in_the_sensors(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    """One device instead of a pick per reading; ambiguous readings stay empty, nothing of the device is stored."""
+    owner = MockConfigEntry(domain="ble")
+    owner.add_to_hass(hass)
+
+    def device(name: str, *classes: str) -> str:
+        found = dr.async_get(hass).async_get_or_create(
+            config_entry_id=owner.entry_id, identifiers={("ble", name)}, name=name
+        )
+        for i, device_class in enumerate(classes):
+            er.async_get(hass).async_get_or_create(
+                "sensor", "ble", f"{name}{i}", suggested_object_id=f"{name}_{i}_{device_class}", config_entry=owner,
+                device_id=found.id, original_device_class=device_class,
+            )  # fmt: skip
+        return found.id
+
+    flower = device("Flower", "moisture", "temperature", "illuminance", "conductivity", "battery")
+    twice = device("Extra", "moisture", "temperature", "temperature")
+    device("Gateway", "moisture", "moisture")
+    device("Climate", "temperature", "humidity")
+    await setup(hass, entry)
+
+    async def sensors(chosen: str) -> dict[str, Any]:
+        result = await hass.config_entries.subentries.async_init(
+            (entry.entry_id, SUBENTRY_PLANT), context={"source": SOURCE_USER}
+        )
+        options = result["data_schema"].schema["sensor_device"].config["options"]
+        # Neither the plants of Plus nor devices without exactly one soil moisture sensor
+        assert [o["label"] for o in options] == ["Extra", "Flower"]
+        result = await hass.config_entries.subentries.async_configure(
+            result["flow_id"], {"name": "Neu", "sensor_device": chosen}
+        )
+        assert result["step_id"] == "sensors"
+        filled = {k: v for k, v in suggestions(result).items() if v}
+        if chosen == flower:
+            result = await hass.config_entries.subentries.async_configure(result["flow_id"], filled)
+            result = await hass.config_entries.subentries.async_configure(result["flow_id"], {})
+            assert result["type"] is FlowResultType.CREATE_ENTRY
+            assert "sensor_device" not in result["data"]
+            assert result["data"]["illuminance_sensor"] == "sensor.flower_2_illuminance"
+        return filled
+
+    assert await sensors(twice) == {"moisture_sensor": "sensor.extra_0_moisture"}
+    assert await sensors(flower) == {
+        "moisture_sensor": "sensor.flower_0_moisture",
+        "temperature_sensor": "sensor.flower_1_temperature",
+        "illuminance_sensor": "sensor.flower_2_illuminance",
+        "conductivity_sensor": "sensor.flower_3_conductivity",
+    }
 
 
 @pytest.mark.usefixtures("forecast")
