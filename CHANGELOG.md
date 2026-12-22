@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.4 – 22.12.2026
+
 - **Fixed: frost risk and rain expected with °F or inches.** The forecast comes in the units of the weather entity;
   Plus compared 30 °F with a limit in °C and inches with 1 mm, so frost was never reported and rain hardly ever.
   Both are now converted; the attributes are in °C and mm.
