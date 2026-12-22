@@ -82,7 +82,7 @@ All on the plant's device. IDs depend on language and room (for example `sensor.
 | Max and min per measurement, lux-to-PPFD factor | The limits, as settings on the device page |
 | Water in, watering due | Days until the lower limit (0 = today), and the date |
 | Last watered | Detected from a jump in soil moisture. Outdoors also the last rain |
-| Rain expected, frost risk | Outdoors with weather: at least 1 mm in 12 hours; the forecast for 48 hours below the plant's minimum temperature |
+| Rain expected, frost risk | Outdoors with weather: at least 1 mm in 12 hours; the forecast for 48 hours below the plant's minimum temperature (0 °C without a temperature sensor). Unknown while there is no forecast. No soil moisture sensor needed |
 | AI suggestion, with buttons | The open suggestion with "old to new" and a reason per limit. Buttons: Accept, Reject, Undo, Ask AI now |
 
 <details>
@@ -90,7 +90,7 @@ All on the plant's device. IDs depend on language and room (for example `sensor.
 
 - **Diagnostic:** drying rate (%/day over 72 hours), learning status (no data, still learning, learned after two watering cycles), PPFD, total light integral, light in the last 24 hours.
 - **Care calendar** (option): calendar **Plant care** (`calendar.plant_care`, German `calendar.pflanzenpflege`) with fertilizing and repotting dates as all-day events, and per plant the buttons **Fertilized** and **Repotted**.
-- **Actions:** `pflanzenmonitor_plus.replace_sensor` (`meter_entity`, `new_sensor`; empty removes it) and `pflanzenmonitor_plus.care_done` (`plant_entity`, `care`: `fertilized` or `repotted`, optional `date`).
+- **Actions:** `pflanzenmonitor_plus.replace_sensor` (`meter_entity`, `new_sensor`; empty removes it; administrators only) and `pflanzenmonitor_plus.care_done` (`plant_entity`, `care`: `fertilized` or `repotted`, optional `date`).
 - **Event:** `pflanzenmonitor_plus_suggestion` for every new open AI suggestion (`entity_id`, `summary`, `changes`).
 - **Triggers and conditions** for the plant's status entity, also by area or label: problem detected or cleared; per measurement too low, too high or OK; per sensor stale (unavailable or no report for 24 hours by default) or reporting again.
 
@@ -154,7 +154,7 @@ Like Plant Monitor, so automations only need the new entity ID:
 - Every measurement is too low, too high or OK. It switches back only 5 % past the limit (at most 5 % of the range), so it does not flap.
 - A plant has a problem when a measurement that counts is out of range. Illuminance only counts when too bright (it is dark every night). Daily light is checked against yesterday. With a PPFD light sensor there is no lux check.
 - If soil moisture jumps by 10 points or more, "too wet" does not count for the wait after watering.
-- Temperatures are compared in °C, also from °F sensors. A sensor that drops out neither starts nor ends a problem.
+- Temperatures are compared in °C, also from °F sensors. A sensor that drops out keeps its status for 10 minutes, so a short gap neither starts nor ends a problem; after that it no longer counts.
 
 </details>
 
@@ -194,7 +194,7 @@ New suggestions also show under **Settings > Repairs**, with Accept and Reject i
 <summary>Troubleshooting</summary>
 
 - **"No data":** the moisture sensor has no long-term statistics yet. It needs `state_class: measurement`.
-- **"Water in" unknown:** no history yet, or the soil is not drying (first 24 hours after watering).
+- **"Water in" unknown:** no history yet, the soil is not drying (first 24 hours after watering), or the moisture sensor has been silent for more than 7 days. Up to then the days count down from its last value.
 - **Status unknown:** no sensor of the plant reports a value. Check the reading entities and their source sensor.
 - **AI suggestion stays "None yet":** the plant is not learned yet, or the AI did not answer (attribute "last error"). "Ask AI now" shows the error directly.
 

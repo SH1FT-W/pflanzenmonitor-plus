@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed: frost risk and rain expected with °F or inches.** The forecast comes in the units of the weather entity;
+  Plus compared 30 °F with a limit in °C and inches with 1 mm, so frost was never reported and rain hardly ever.
+  Both are now converted; the attributes are in °C and mm.
+- **Fixed: "Water in" stood still when the moisture sensor went silent.** With an empty battery the days started anew
+  from the last value on every run, so the plant never became due. Now they count down from the last reading; after
+  7 days without one the value is unknown.
+- **Fixed: a short sensor gap ended a problem and reported it again.** A sensor that drops out (Bluetooth) now keeps
+  its status for 10 minutes, so "problem detected" does not fire again after every gap. A gap right after watering no
+  longer cuts the wait short either. The reading itself still shows unknown at once.
+- **Fixed: "Rain expected" said "no" without a forecast.** It is now unknown while the weather entity gives none, like
+  "Frost risk".
+- **Frost risk and rain expected for every plant outdoors,** also without a soil moisture sensor (a weather entity is
+  enough; without a temperature sensor the limit is 0 °C). Such plants get these two entities with the update.
+- Plant dialog: a room called "Wintergarten" or "winter garden" is no longer preselected as outdoors.
+- Action `replace_sensor` is for administrators only, like the plant dialog. Automations are not affected.
+- Care plan texts: a season of twelve months reads "all year" instead of "pause in winter", one year "every year".
+
 ## 26.12.3 – 20.12.2026
 
 - Plant dialog: the picture must be a web address (https://...) or a path starting with `/` (for example

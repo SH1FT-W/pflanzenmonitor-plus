@@ -81,7 +81,7 @@ Alle auf dem Gerät der Pflanze. Die IDs hängen von Sprache und Raum ab (zum Be
 | Max und Min je Messgröße, Lux-zu-PPFD-Faktor | Die Grenzwerte, als Einstellungen auf der Geräteseite |
 | Gießen in, Gießen fällig | Tage bis zur Untergrenze (0 = heute) und das Datum |
 | Zuletzt gegossen | Erkannt an einem Sprung der Bodenfeuchte. Draußen auch der letzte Regen |
-| Regen erwartet, Frostgefahr | Draußen mit Wetter: mindestens 1 mm in 12 Stunden; Vorhersage der nächsten 48 Stunden unter der Mindesttemperatur der Pflanze |
+| Regen erwartet, Frostgefahr | Draußen mit Wetter: mindestens 1 mm in 12 Stunden; Vorhersage der nächsten 48 Stunden unter der Mindesttemperatur der Pflanze (0 °C ohne Temperatursensor). Unbekannt, solange es keine Vorhersage gibt. Ein Feuchtesensor ist nicht nötig |
 | KI-Vorschlag, mit Knöpfen | Der offene Vorschlag mit „alt zu neu“ und Grund je Grenzwert. Knöpfe: Übernehmen, Ablehnen, Zurücknehmen, KI jetzt fragen |
 
 <details>
@@ -89,7 +89,7 @@ Alle auf dem Gerät der Pflanze. Die IDs hängen von Sprache und Raum ab (zum Be
 
 - **Diagnose:** Abtrocknung (%/Tag über 72 Stunden), Lernstand (keine Daten, lernt noch, gelernt nach zwei Gießzyklen), PPFD, Lichtsumme gesamt, Licht der letzten 24 Stunden.
 - **Pflegekalender** (Option): Kalender **Pflanzenpflege** (`calendar.pflanzenpflege`, englisch `calendar.plant_care`) mit Dünge- und Umtopf-Terminen als Ganztagstermine, dazu je Pflanze die Knöpfe **Gedüngt** und **Umgetopft**.
-- **Aktionen:** `pflanzenmonitor_plus.replace_sensor` (`meter_entity`, `new_sensor`; leer entfernt ihn) und `pflanzenmonitor_plus.care_done` (`plant_entity`, `care`: `fertilized` oder `repotted`, optional `date`).
+- **Aktionen:** `pflanzenmonitor_plus.replace_sensor` (`meter_entity`, `new_sensor`; leer entfernt ihn; nur für Administratoren) und `pflanzenmonitor_plus.care_done` (`plant_entity`, `care`: `fertilized` oder `repotted`, optional `date`).
 - **Ereignis:** `pflanzenmonitor_plus_suggestion` bei jedem neuen offenen KI-Vorschlag (`entity_id`, `summary`, `changes`).
 - **Auslöser und Bedingungen** für die Zustands-Entität, auch über Raum oder Label: Problem erkannt oder behoben; je Messgröße zu niedrig, zu hoch oder OK; je Sensor veraltet (nicht verfügbar oder standardmäßig 24 Stunden ohne Meldung) oder meldet wieder.
 
@@ -153,7 +153,7 @@ Wie im Plant Monitor, damit Automationen nur die neue Entitäts-ID brauchen:
 - Jede Messgröße ist zu niedrig, zu hoch oder OK. Zurück geht es erst 5 % hinter der Grenze (höchstens 5 % der Spanne), kein Hin und Her.
 - Die Pflanze hat ein Problem, wenn eine Messgröße, die zählt, außerhalb liegt. Helligkeit zählt nur, wenn es zu hell ist (dunkel ist es jede Nacht). Tageslicht wird gegen den Vortag geprüft. Mit einem PPFD-Lichtsensor gibt es keine lx-Prüfung.
 - Springt die Bodenfeuchte um 10 Punkte oder mehr, zählt „zu nass“ während der Wartezeit nach dem Gießen nicht.
-- Temperaturen werden in °C verglichen, auch von °F-Sensoren. Ein ausgefallener Sensor macht kein Problem und beendet keines.
+- Temperaturen werden in °C verglichen, auch von °F-Sensoren. Ein ausgefallener Sensor behält seinen Zustand 10 Minuten, ein kurzer Aussetzer macht also kein Problem und beendet keines; danach zählt er nicht mehr.
 
 </details>
 
@@ -193,7 +193,7 @@ Neue Vorschläge erscheinen auch unter **Einstellungen > Reparaturen**, mit Übe
 <summary>Fehlersuche</summary>
 
 - **„Keine Daten“:** Der Feuchtesensor hat noch keine Langzeitstatistik. Er braucht `state_class: measurement`.
-- **„Gießen in“ unbekannt:** Noch kein Verlauf, oder die Erde trocknet gerade nicht ab (erste 24 Stunden nach dem Gießen).
+- **„Gießen in“ unbekannt:** Noch kein Verlauf, die Erde trocknet gerade nicht ab (erste 24 Stunden nach dem Gießen), oder der Feuchtesensor schweigt seit mehr als 7 Tagen. Bis dahin zählen die Tage ab seinem letzten Wert herunter.
 - **Zustand unbekannt:** Kein Sensor der Pflanze meldet einen Wert. Messwert-Entitäten und ihren Quellsensor prüfen.
 - **KI-Vorschlag bleibt „Noch keiner“:** Die Pflanze ist noch nicht gelernt, oder die KI hat nicht geantwortet (Attribut „Letzter Fehler“). „KI jetzt fragen“ zeigt den Fehler direkt.
 
