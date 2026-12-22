@@ -8,6 +8,7 @@ from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, callback
 from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv, device_registry as dr, entity_registry as er
+from homeassistant.helpers.service import async_register_admin_service
 import voluptuous as vol
 
 from . import care, health
@@ -36,7 +37,8 @@ CARE_SCHEMA: Final = vol.Schema(
 
 @callback
 def async_setup(hass: HomeAssistant) -> None:
-    hass.services.async_register(DOMAIN, SERVICE_REPLACE_SENSOR, _replace, schema=SCHEMA)
+    # Changes the setup of a plant (and removes entities), so like the plant dialog only for administrators
+    async_register_admin_service(hass, DOMAIN, SERVICE_REPLACE_SENSOR, _replace, schema=SCHEMA)
     hass.services.async_register(DOMAIN, SERVICE_CARE_DONE, _care_done, schema=CARE_SCHEMA)
 
 

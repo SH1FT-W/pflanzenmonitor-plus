@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ServiceValidationError
+from homeassistant.core import Context, HomeAssistant
+from homeassistant.exceptions import ServiceValidationError, Unauthorized
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, MockUser
 
 from custom_components.pflanzenmonitor_plus.const import DOMAIN
 
@@ -35,6 +35,22 @@ async def test_replace_and_remove(hass: HomeAssistant, entry: MockConfigEntry) -
     await replace(hass, TEMPERATURE, "")
     assert "temperature" not in entry.runtime_data.plants[INSIDE].sensors
     assert hass.states.get(TEMPERATURE) is None
+
+
+async def test_replace_only_for_administrators(
+    hass: HomeAssistant, entry: MockConfigEntry, hass_read_only_user: MockUser
+) -> None:
+    """Changing a plant's sensors is setup, like the plant dialog; automations (no user) may do it."""
+    await setup(hass, entry)
+    with pytest.raises(Unauthorized):
+        await hass.services.async_call(
+            DOMAIN,
+            "replace_sensor",
+            {"meter_entity": MOISTURE},
+            blocking=True,
+            context=Context(user_id=hass_read_only_user.id),
+        )
+    assert entry.runtime_data.plants[INSIDE].moisture is not None
 
 
 async def test_errors(hass: HomeAssistant, entry: MockConfigEntry) -> None:
