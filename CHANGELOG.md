@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 26.12.5 – 22.12.2026
+
 - **New: silent sensors show up under Repairs.** A sensor that has had no value for a day, or whose device has sent
   nothing at all for a day, is listed with its plant and since when. The notice goes away once the sensor reports
   again. More than three plants at once (a gateway is down) share one notice. Time in which Home Assistant was off does
