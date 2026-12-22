@@ -376,3 +376,16 @@ async def test_diagnostics_hide_the_picture(
     diag = await get_diagnostics_for_config_entry(hass, hass_client, entry)
     assert diag["plants"][INSIDE]["plant"]["image"] == "**REDACTED**"
     assert "secret" not in str(diag)
+
+
+@pytest.mark.parametrize(("room", "outdoor"), [("Wintergarten", False), ("Garten", True), ("Winter Garden", False)])
+async def test_winter_garden_is_a_room(hass: HomeAssistant, entry: MockConfigEntry, room: str, outdoor: bool) -> None:
+    await setup(hass, entry)
+    area = ar.async_get(hass).async_get_or_create(room)
+    result = await hass.config_entries.subentries.async_init(
+        (entry.entry_id, SUBENTRY_PLANT), context={"source": SOURCE_USER}
+    )
+    result = await hass.config_entries.subentries.async_configure(
+        result["flow_id"], {"name": "Zitrone", "area": area.id}
+    )
+    assert suggestions(result)["outdoor"] is outdoor

@@ -64,6 +64,8 @@ OUTDOOR_WORDS: Final = (
     "terrace",
 )
 
+INDOOR_WORDS: Final = ("wintergarten", "winter garden", "indoor")
+
 # Entitäten je Pflanze (Schlüssel = Ende der unique_id, „<Pflanze>_<key>“); danach räumt das Einrichten verwaiste weg
 SENSOR_KEYS: Final = ("learning", "next_watering", "next_watering_due", "last_watered", "drying_rate")
 AI_KEYS: Final = ("suggestion", "accept", "reject", "undo", "ask")

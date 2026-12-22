@@ -45,6 +45,7 @@ from .const import (
     CONF_TODO,
     CONF_WEATHER,
     DOMAIN,
+    INDOOR_WORDS,
     OUTDOOR_WORDS,
     SUBENTRY_PLANT,
 )
@@ -142,7 +143,11 @@ def _picture_ok(value: Any) -> bool:
 def _outdoor(hass: HomeAssistant, area_id: str | None) -> bool:
     """Räume wie Terrasse, Balkon, Garten gelten als draußen."""
     area = ar.async_get(hass).async_get_area(area_id) if area_id else None
-    return area is not None and any(word in area.name.lower() for word in OUTDOOR_WORDS)
+    if area is None:
+        return False
+    name = area.name.lower()
+    # A winter garden is a room, although its name contains "garden"
+    return not any(word in name for word in INDOOR_WORDS) and any(word in name for word in OUTDOOR_WORDS)
 
 
 class PlantFlow(ConfigSubentryFlow):

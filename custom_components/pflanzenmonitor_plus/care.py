@@ -129,7 +129,9 @@ TEXTS: Final[dict[str, dict[str, str]]] = {
         "fertilized": "{plant} düngen",
         "repotted": "{plant} umtopfen",
         "fertilize_plan": "Düngen {start} bis {end} alle {interval} Tage, im Winter Pause",
+        "fertilize_always": "Düngen das ganze Jahr alle {interval} Tage",
         "repot_plan": "Umtopfen alle {years} Jahre im {start}",
+        "repot_yearly": "Umtopfen jedes Jahr im {start}",
         "plan": "{fertilize}; {repot}.",
         "months": "Januar Februar März April Mai Juni Juli August September Oktober November Dezember",
     },
@@ -137,7 +139,9 @@ TEXTS: Final[dict[str, dict[str, str]]] = {
         "fertilized": "Fertilize {plant}",
         "repotted": "Repot {plant}",
         "fertilize_plan": "Fertilize {start} to {end} every {interval} days, pause in winter",
+        "fertilize_always": "Fertilize all year every {interval} days",
         "repot_plan": "repot every {years} years in {start}",
+        "repot_yearly": "repot every year in {start}",
         "plan": "{fertilize}; {repot}.",
         "months": "January February March April May June July August September October November December",
     },
@@ -153,23 +157,26 @@ def summary(kind: Kind, plant: str, language: str) -> str:
     return _texts(language)[kind].format(plant=plant)
 
 
-def describe(p: Plan, language: str) -> str:
-    """The whole plan in one sentence."""
+def _half(kind: Kind, p: Plan, language: str) -> str:
+    """The half of the plan for one kind; a season of twelve months has no winter pause."""
     t = _texts(language)
     months = t["months"].split()
-    fertilize = t["fertilize_plan"].format(start=months[p.start - 1], end=months[p.end - 1], interval=p.interval)
-    repot = t["repot_plan"].format(years=p.repot, start=months[p.start - 1])
-    return t["plan"].format(fertilize=fertilize, repot=repot)
+    start, end = months[p.start - 1], months[p.end - 1]
+    if kind == "fertilized":
+        text = t["fertilize_always" if (p.end - p.start) % 12 == 11 else "fertilize_plan"]
+        return text.format(start=start, end=end, interval=p.interval)
+    return t["repot_yearly" if p.repot == 1 else "repot_plan"].format(years=p.repot, start=start)
+
+
+def describe(p: Plan, language: str) -> str:
+    """The whole plan in one sentence."""
+    fertilize, repot = (_half(kind, p, language) for kind in KINDS)
+    return _texts(language)["plan"].format(fertilize=fertilize, repot=repot)
 
 
 def detail(kind: Kind, p: Plan, language: str) -> str:
     """Event description: the half of the plan that belongs to the event."""
-    t = _texts(language)
-    months = t["months"].split()
-    if kind == "fertilized":
-        text = t["fertilize_plan"].format(start=months[p.start - 1], end=months[p.end - 1], interval=p.interval)
-    else:
-        text = t["repot_plan"].format(years=p.repot, start=months[p.start - 1])
+    text = _half(kind, p, language)
     return text[0].upper() + text[1:] + "."
 
 

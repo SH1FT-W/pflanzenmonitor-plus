@@ -90,6 +90,10 @@ def test_texts() -> None:
     )
     assert care.detail("fertilized", NORTH, "en") == "Fertilize March to September every 21 days, pause in winter."
     assert care.detail("repotted", NORTH, "en") == "Repot every 2 years in March."
+    # All year round has no winter pause, one year is "every year"
+    always = care.Plan(14, 3, 2, 1)
+    assert care.describe(always, "de") == "Düngen das ganze Jahr alle 14 Tage; Umtopfen jedes Jahr im März."
+    assert care.describe(always, "en") == "Fertilize all year every 14 days; repot every year in March."
 
 
 def test_ai_request_and_answer() -> None:
