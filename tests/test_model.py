@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 
 from custom_components.pflanzenmonitor_plus import model
@@ -114,6 +115,17 @@ def test_outdoor_rain_classification() -> None:
     assert {r.kind for r in unknown.rises} == {"unbekannt"}
     late = model.learn(s, minimum=20, outdoor=True, rain=[], rain_since=second - timedelta(hours=4))
     assert [r.kind for r in late.rises] == ["unbekannt", "gegossen"]
+
+
+def test_aged() -> None:
+    learned = model.learn(series((50, 40, 48)), minimum=20.0)
+    assert learned.days is not None
+    assert model.aged(learned, timedelta(hours=2)) is learned
+    later = model.aged(learned, timedelta(days=1)).days
+    assert later == round(learned.days - 1, 1)
+    assert model.aged(replace(learned, days=0.5), timedelta(days=2)).days == 0.0
+    assert model.aged(learned, timedelta(days=8)).days is None
+    assert model.aged(replace(learned, days=None), timedelta(days=1)).days is None
 
 
 def test_time_between_edges() -> None:

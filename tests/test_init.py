@@ -131,6 +131,46 @@ async def test_forecast_unavailable(hass: HomeAssistant, entry: MockConfigEntry)
 
 
 async def test_no_weather_no_binary_sensors(hass: HomeAssistant) -> None:
+async def test_us_forecast_units(hass: HomeAssistant, entry: MockConfigEntry, forecast: list[dict[str, Any]]) -> None:
+    """The forecast comes in the units of the weather entity: 30 °F is frost, 0.1 in is rain."""
+    hass.states.async_set("weather.haus", "cloudy", {"temperature_unit": "°F", "precipitation_unit": "in"})
+    for item in forecast:
+        item["temperature"] = 50.0
+    forecast[20]["temperature"] = 30.0
+    forecast[2]["precipitation"] = 0.1
+    await setup(hass, entry)
+    frost = hass.states.get("binary_sensor.terrasse_olivenbaum_frostgefahr")
+    assert frost is not None
+    assert frost.state == "on"
+    assert frost.attributes["lowest"] == -1.11
+    rain = hass.states.get("binary_sensor.terrasse_olivenbaum_regen_erwartet")
+    assert rain is not None
+    assert rain.state == "on"
+    assert rain.attributes["amount"] == 2.5
+
+
+async def test_silent_sensor_keeps_the_due_date(hass: HomeAssistant, entry: MockConfigEntry, freezer: Any) -> None:
+    """Battery empty: the days go on counting down instead of starting anew from the last value with every run."""
+    await setup(hass, entry)
+    water, due = "sensor.schlafzimmer_bogenhanf_giessen_in", "sensor.schlafzimmer_bogenhanf_giessen_fallig"
+    before = hass.states.get(water)
+    assert before is not None, sorted(hass.states.async_entity_ids("sensor"))
+    hass.states.async_set("sensor.bogenhanf_bodenfeuchtigkeit", "unavailable")
+    freezer.tick(timedelta(days=2))
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    state = hass.states.get(water)
+    assert state is not None
+    assert float(state.state) == pytest.approx(float(before.state) - 2, abs=0.15)
+    assert hass.states.get(due) is not None
+    freezer.tick(timedelta(days=6))
+    await entry.runtime_data.async_refresh()
+    await hass.async_block_till_done()
+    state = hass.states.get(water)
+    assert state is not None
+    assert state.state == "unknown", "more than a week without a reading: no guess"
+
+
     entry = MockConfigEntry(domain=DOMAIN, data={}, options={})
     entry.add_to_hass(hass)
     await setup(hass, entry)

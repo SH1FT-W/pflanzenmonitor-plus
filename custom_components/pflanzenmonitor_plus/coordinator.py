@@ -277,6 +277,9 @@ class PlusCoordinator(DataUpdateCoordinator[dict[str, PlantData]]):
         return value if value is not None else self.live.plants[plant.key].values.get("moisture")
 
     def _stamp(self, plant: Plant, value: float | None, now: datetime) -> datetime:
+            if value is None and samples:
+                # Sensor silent: the soil dries on, the forecast must not start anew from the last value every time
+                learned[plant.key] = model.aged(learned[plant.key], stamps[plant.key] - samples[-1].t)
         """Zeitpunkt für den aktuellen Wert.
 
         Ist die Feuchte gerade gesprungen (Gießen), bekommt der aktuelle Wert den Stundenbeginn der ersten Erkennung –

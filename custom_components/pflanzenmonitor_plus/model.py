@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 import itertools
 from statistics import median, quantiles
@@ -26,6 +26,9 @@ ANALOG_CYCLES = 3
 MIN_RATE = 0.1
 # Vergleichszyklen werden höchstens um diesen Faktor auf das heutige Tempo umgerechnet
 MAX_SCALE = 3.0
+# Sensor silent for longer than this: count the forecast down from its last value; after MAX_GAP nothing is known
+MIN_GAP = timedelta(hours=3)
+MAX_GAP = timedelta(days=7)
 # Weiter als das sagen wir nichts voraus
 MAX_DAYS = 60.0
 # Regen bei Pflanzen draußen: Regen von 3 Std. vorher bis 1 Std. nachher zählt
@@ -250,6 +253,15 @@ def learn(
         if complete
         else None,
     )
+
+
+def aged(learned: Learned, gap: timedelta) -> Learned:
+    """Forecast of a sensor that has been silent for `gap`: the days since then have passed for the soil as well."""
+    if learned.days is None or gap < MIN_GAP:
+        return learned
+    if gap > MAX_GAP:
+        return replace(learned, days=None, method=None)
+    return replace(learned, days=round(max(learned.days - gap.total_seconds() / 86400, 0.0), 1))
 
 
 def _spread(values: list[float], digits: int) -> dict[str, float]:
