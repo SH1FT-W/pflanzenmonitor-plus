@@ -32,6 +32,8 @@ CONF_KEY: Final = "key"
 UPDATE_INTERVAL: Final = timedelta(minutes=10)
 # Nach einem Neustart hält ein Spiegelsensor seinen letzten Wert so lange, bis der echte Sensor wieder meldet
 RESTORE_HOLD: Final = timedelta(minutes=10)
+# A sensor that drops out keeps its status this long: a short gap (Bluetooth) must not end and start a problem again
+DROPOUT_HOLD: Final = timedelta(minutes=10)
 # So oft wird die Lichtsumme auch ohne neue Messung fortgeschrieben
 LIGHT_TICK: Final = timedelta(minutes=5)
 # Stundenstatistik ist erst so lange nach Stundenende sicher da

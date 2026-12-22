@@ -89,7 +89,7 @@ async def test_status_mirror_and_logbook(
     await hass.async_block_till_done()
     assert state_of(hass, STATUS).state == "ok"
     assert logbook[-1]["message"] == "Bodenfeuchte wieder im Bereich"
-    # Text statt Zahl: kein Wert
+    # Not a number: no value
     hass.states.async_set("sensor.bogenhanf_bodenfeuchtigkeit", "kaputt")
     await hass.async_block_till_done()
     assert state_of(hass, MOISTURE).state == "unknown"
@@ -168,9 +168,38 @@ async def test_grace_after_watering(hass: HomeAssistant, entry: MockConfigEntry,
     assert status.state == "ok"
     await later(hass, timedelta(minutes=31), freezer)
     assert state_of(hass, STATUS).state == "problem"
-    # Sensor weg → Wartezeit vergessen
+    await hass.async_block_till_done()
+
+
+async def test_dropout_during_grace(hass: HomeAssistant, entry: MockConfigEntry, freezer: Any) -> None:
+    """The sensor drops out right after watering: back again, "too wet" still waits."""
+    add_plant(hass, INSIDE, "Bogenhanf", "bogenhanf", "Schlafzimmer", moisture=40.0)
+    pending(hass, INSIDE)["moisture_grace"] = 3600
+    await setup(hass, entry)
+    for value in ("75", "unavailable", "75"):
+        hass.states.async_set("sensor.bogenhanf_bodenfeuchtigkeit", value, {"unit_of_measurement": "%"})
+        await hass.async_block_till_done()
+        await later(hass, timedelta(minutes=5), freezer)
+        assert state_of(hass, STATUS).state == "ok"
+    await later(hass, timedelta(minutes=60), freezer)
+    assert state_of(hass, STATUS).state == "problem"
+
+
+async def test_short_dropout_keeps_the_problem(hass: HomeAssistant, entry: MockConfigEntry, freezer: Any) -> None:
+    """A Bluetooth gap must not clear the problem (and report it again right after); a real outage does."""
+    add_plant(hass, INSIDE, "Bogenhanf", "bogenhanf", "Schlafzimmer", moisture=10.0)
+    await setup(hass, entry)
+    assert state_of(hass, STATUS).state == "problem"
     hass.states.async_set("sensor.bogenhanf_bodenfeuchtigkeit", "unavailable")
     await hass.async_block_till_done()
+    status = state_of(hass, STATUS)
+    assert status.state == "problem"
+    assert status.attributes["moisture_status"] == "Low"
+    assert state_of(hass, MOISTURE).state == "unknown", "the reading itself is not made up"
+    await later(hass, timedelta(minutes=11), freezer)
+    status = state_of(hass, STATUS)
+    assert status.state == "ok"
+    assert status.attributes["moisture_status"] is None
 
 
 async def test_light_and_dli(hass: HomeAssistant, entry: MockConfigEntry, freezer: Any) -> None:

@@ -25,7 +25,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_conversion import TemperatureConverter
 
 from . import health
-from .const import DOMAIN, LIGHT_TICK, RESTORE_HOLD
+from .const import DOMAIN, DROPOUT_HOLD, LIGHT_TICK, RESTORE_HOLD
 from .limits import Limits
 from .plants import Plant, entity_id, status_id
 
@@ -97,6 +97,8 @@ class PlantLive:
             if m in plant.sensors and isinstance(item, list) and len(item) == 2 and _number(item[0]) is not None:
                 self._restored[m] = (float(item[0]), str(item[1]) if item[1] else None)
         self._holding = bool(self._restored)
+        # Last real value and unit per sensor and when it was seen: its status goes on through a short dropout
+        self._last: dict[str, tuple[float, str | None, datetime]] = {}
         self.vpd: float | None = None
         self.ppfd: float | None = None
         self.light = health.load(saved.get("light"))
@@ -161,13 +163,19 @@ class PlantLive:
         self._restored.pop(measurement, None)
         return _number(state.state), str(unit) if unit else None
 
+    def _checked(self, measurement: str, now: datetime) -> float | None:
+        """Value the status is checked with (temperatures in °C): the current one, in a short dropout the last one."""
+        value, unit = self.values.get(measurement), self.units.get(measurement)
+        if value is not None:
+            if measurement not in self._restored:
+                self._last[measurement] = (value, unit, now)
+        elif (last := self._last.get(measurement)) and now - last[2] < DROPOUT_HOLD:
+            value, unit = last[0], last[1]
+        return _celsius(measurement, value, unit)
+
     def celsius(self, measurement: str) -> float | None:
         """Temperatur in °C (Grenzwerte und VPD rechnen in °C), andere Werte unverändert."""
-        value = self.values.get(measurement)
-        unit = self.units.get(measurement)
-        if value is None or measurement not in health.TEMPERATURES or unit not in TEMPERATURE_UNITS:
-            return value
-        return TemperatureConverter.convert(value, unit, UnitOfTemperature.CELSIUS)
+        return _celsius(measurement, self.values.get(measurement), self.units.get(measurement))
 
     @property
     def ppfd_source(self) -> bool:
@@ -178,13 +186,12 @@ class PlantLive:
         now = dt_util.utcnow()
         for m in self.plant.sensors:
             self.values[m], self.units[m] = self._read(m)
-        temperature, humidity = self.celsius("temperature"), self.values.get("humidity")
-        self.vpd = health.vpd(temperature, humidity) if temperature is not None and humidity is not None else None
+        self.vpd = _vpd(self.celsius("temperature"), self.values.get("humidity"))
         self._light(now)
         self._grace(now)
         limits = self.limits.plant(self.plant.key)
-        values: dict[str, float | None] = {m: self.celsius(m) for m in self.plant.sensors}
-        values["vpd"] = self.vpd
+        values: dict[str, float | None] = {m: self._checked(m, now) for m in self.plant.sensors}
+        values["vpd"] = _vpd(values.get("temperature"), values.get("humidity"))
         if self.plant.has("dli"):
             values["dli"] = self.light.yesterday
         previous = self._statuses
@@ -221,8 +228,7 @@ class PlantLive:
         """Feuchte sprunghaft gestiegen (gegossen): so lange wie eingestellt kein „zu nass“ melden."""
         value = self.values.get("moisture")
         if value is None:
-            self._recent.clear()
-            self._grace_until = None
+            # a dropout right after watering must not cut the wait short; it ends by the clock
             return
         self._recent = [(t, v) for t, v in self._recent if now - t <= health.GRACE_WINDOW]
         if self.plant.grace and self._recent and value - min(v for _t, v in self._recent) >= health.GRACE_JUMP:
@@ -318,6 +324,16 @@ class Live:
 
     async def async_remove(self) -> None:
         await self._store.async_remove()
+
+
+def _celsius(measurement: str, value: float | None, unit: str | None) -> float | None:
+    if value is None or measurement not in health.TEMPERATURES or unit not in TEMPERATURE_UNITS:
+        return value
+    return TemperatureConverter.convert(value, unit, UnitOfTemperature.CELSIUS)
+
+
+def _vpd(temperature: float | None, humidity: float | None) -> float | None:
+    return health.vpd(temperature, humidity) if temperature is not None and humidity is not None else None
 
 
 def _number(value: Any) -> float | None:
