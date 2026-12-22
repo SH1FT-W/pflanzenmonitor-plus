@@ -9,9 +9,7 @@ nachbauen (NOTICE).
 - Repo ist **öffentlich**: nichts Persönliches ins Repo (keine Namen, echten Entitäts-/Eintrags-IDs, Heimnetz-Details,
   lokalen Pfade). Testdaten bleiben fiktiv.
 - README, CHANGELOG, Release-Notizen, Issue-Texte und Commit-Texte auf Englisch.
-- Lokal committen ok, Push und Releases nur nach Rückfrage. Die eigene HA-Installation nur auf ausdrücklichen Wunsch.
-- Jede Änderung = neue Version in `manifest.json` (HACS bietet Updates über diese Version an). Versionen über
-  `tools/next-version` (globale Regeln), Tag/Release-Titel ohne „v“.
+- Jede Änderung = neue Version in `manifest.json` (HACS bietet Updates über diese Version an).
 - Platin-Qualität halten: `quality_scale.yaml` bei jeder Änderung mitpflegen.
 
 ## Prüfen
